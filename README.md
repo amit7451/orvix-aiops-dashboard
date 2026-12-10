@@ -58,9 +58,11 @@ orvix-aiops-dashboard/
 │   ├── meta.json                       # Corpus split summary
 │   ├── *_test_scores.npz               # Saved benchmark PR/ROC test curves
 │   └── revision_experiments/definitive_summary.json
+├── docs/
+│   └── ORVIX_ICMCSI_PAPER.pdf          # Camera-ready research paper PDF (765 KB)
 └── tests/
     ├── test_orvix_pipeline.py          # Parser, masking, decoder, & pipeline tests
-    └── test_streamlit_app.py           # Streamlit UI smoke tests across all 3 pages
+    └── test_streamlit_app.py           # Streamlit UI smoke tests across all 4 pages
 ```
 
 ---

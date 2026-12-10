@@ -23,6 +23,10 @@ def test_streamlit_dashboard_pages_render_without_exceptions():
     at.sidebar.radio[0].set_value("Model Evaluation").run()
     assert not at.exception
 
+    # Switch to ORVIX Model Research via sidebar navigation radio
+    at.sidebar.radio[0].set_value("ORVIX Model Research").run()
+    assert not at.exception
+
     # Switch sensitivity preset and return to Live Detection
     at.sidebar.selectbox[0].set_value("Strict · Max F1").run()
     at.sidebar.radio[0].set_value("Live Detection").run()

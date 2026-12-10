@@ -24,6 +24,7 @@ from orvix.config import (
     DEFAULT_SAMPLE_LOG,
     DEMO_SHORT_LOG,
     NORMAL_SAMPLE_LOG,
+    PAPER_PDF_PATH,
 )
 from orvix.inference import ORVIXPipeline, PipelineInferenceResult, WindowInferenceResult
 from orvix.preprocessing import LogWindow, ParseSummary, parse_bgl_stream
@@ -835,6 +836,201 @@ def render_model_evaluation() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Page 4: ORVIX Model Research
+# ---------------------------------------------------------------------------
+def render_model_research() -> None:
+    st.markdown('<h1 class="apple-page-title">ORVIX Model Research</h1>', unsafe_allow_html=True)
+    st.markdown(
+        '<p class="apple-page-sub">'
+        "Methodology, anti-leakage preprocessing pipeline, dual-tier model design, empirical findings, and full research paper."
+        "</p>",
+        unsafe_allow_html=True,
+    )
+
+    tab_prep, tab_arch, tab_res, tab_paper = st.tabs(
+        ["Data & Preprocessing", "Methods & Models", "Research Results", "Research Paper"]
+    )
+
+    with tab_prep:
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            render_kpi("IBM BGL Corpus", "4,747,963", "214.43 operational days")
+        with c2:
+            render_kpi("Alert Lines", "348,460", "7.34% of stream · 41 categories")
+        with c3:
+            render_kpi("100-Line Windows", "47,479", "46,954 post-gap · 525 gap isolated")
+        with c4:
+            render_kpi("Test Unseen Drift", "55.0%", "46.29% OOV tokens · 9.5× anomaly shift")
+
+        st.markdown("<div style='height: 1rem'></div>", unsafe_allow_html=True)
+        st.markdown("#### Four Anti-Leakage Preprocessing Steps")
+        steps_df = pd.DataFrame(
+            [
+                {
+                    "Step": "1. Time-Based Splitting",
+                    "Protocol": "Chronological split into Train (34,184 windows · 108.85d), Val (3,432 · 44.17d), Test (9,338 · 61.41d)",
+                    "Leakage Prevented": "Eliminates future crash vocabulary leakage; isolates 525 boundary windows (300s gap).",
+                },
+                {
+                    "Step": "2. Drift-Driven Mining",
+                    "Protocol": "Drain3 template miner fitted strictly on Train split (295 unique templates)",
+                    "Leakage Prevented": "Preserves natural operational drift (46.29% OOV tokens in test stream).",
+                },
+                {
+                    "Step": "3. Field Exclusion & Masking",
+                    "Protocol": "Exclude Field [0] alert tag & Fields [2]–[8] headers; mask Fields [9+] into <HEX>, <NUM>, <PATH>, <NODE>, <IP>, <CORE>",
+                    "Leakage Prevented": "Prevents memorizing severity header FATAL (99.98% of alerts vs 11.52% of normal lines).",
+                },
+                {
+                    "Step": "4. Honest FA/Day Span",
+                    "Protocol": "Normalize test false alarms strictly by the 61.41-day test span",
+                    "Leakage Prevented": "Avoids ~3.5× false-alarm understatement from dividing by full 214.43-day corpus.",
+                },
+            ]
+        )
+        st.dataframe(steps_df, width="stretch", hide_index=True)
+
+        st.markdown("#### Target Variables & Operational Proxy Audit")
+        st.markdown(
+            """
+            <div class="apple-card">
+                <div style="font-size:0.9rem; line-height:1.6;">
+                    <strong>Window Label (y ∈ {0, 1}):</strong> 1 if window contains at least one alert line, else 0.<br/>
+                    <strong>Onset Position (k* ∈ {0, …, 99}):</strong> Index of the earliest alert line when y = 1. Because BGL has no causal dependency graph, <code>k*</code> serves as an operational proxy for failure initiation rather than causal root-cause proof.<br/>
+                    <strong>40-Burst Stratified Audit (10–352 alerts, 11 subsystems):</strong> 38/40 (95.0%) earliest alerts matched initiating hardware/kernel/runtime fault triggers (e.g., <code>KERNSTOR</code>, <code>KERNREC</code>, <code>KERNRTSP</code>, <code>KERNTERM</code>, <code>KERNPOW</code>); 2/40 (5.0%) were low-severity hardware precursors one line prior.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with tab_arch:
+        m_left, m_right = st.columns(2)
+        with m_left:
+            st.markdown(
+                """
+                <div class="apple-card">
+                    <div class="apple-kpi-label">TIER 1 · LIGHTWEIGHT SCREENER</div>
+                    <div style="font-size:1.15rem; font-weight:600; margin-bottom:0.5rem;">Word TF-IDF + Logistic Regression</div>
+                    <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.6;">
+                        <li><strong>Input:</strong> Space-joined masked payloads across 100-line window</li>
+                        <li><strong>Vectorizer:</strong> Sublinear word TF-IDF, n-grams (1, 2), vocab 10,000</li>
+                        <li><strong>Classifier:</strong> L2 Logistic Regression (C = 1.0, lbfgs)</li>
+                        <li><strong>Compute:</strong> CPU-only, 0.841 ms/window, 0 MB GPU VRAM</li>
+                        <li><strong>Gate:</strong> Validation-calibrated 98%-recall threshold (τ₁ = 0.0699) skips 58.39% of traffic</li>
+                    </ul>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with m_right:
+            st.markdown(
+                """
+                <div class="apple-card">
+                    <div class="apple-kpi-label">TIER 2 · SEMANTIC LOCALIZER</div>
+                    <div style="font-size:1.15rem; font-weight:600; margin-bottom:0.5rem;">Model C (L3 Dual-Head Transformer)</div>
+                    <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.6;">
+                        <li><strong>Embeddings:</strong> Frozen <code>all-MiniLM-L6-v2</code> (unnormalized mean pool, max_len=128, 384-D)</li>
+                        <li><strong>Temporal Feature:</strong> δᵢ = log(1 + max(0, Δtᵢ)) concatenated → 385-D → 384-D</li>
+                        <li><strong>Backbone:</strong> 3-layer Pre-LN Transformer (6 heads, FFN 1024, GELU, dropout 0.1, 4.43M params)</li>
+                        <li><strong>Window Head:</strong> Softmax attention pooling + MLP (384 → 128 → 1)</li>
+                        <li><strong>Onset Head:</strong> Element-wise MLP (384 → 128 → 1) scoring all 100 lines</li>
+                    </ul>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        st.markdown("<div style='height: 1rem'></div>", unsafe_allow_html=True)
+        st.markdown("#### L3 Joint Multi-Task Loss & Onset Decoders")
+        st.latex(r"\mathcal{L}_3 = \mathcal{L}_{\mathrm{det}} + 1.0\,\mathcal{L}_{\mathrm{line\_bce}} + 2.0\,\mathcal{L}_{\mathrm{onset\_ce}}, \qquad \mathcal{L}_{\mathrm{onset\_ce}} = -\log \frac{\exp(z_{k^*})}{\sum_{j=0}^{W-1} \exp(z_j)}")
+        dec_df = pd.DataFrame(
+            [
+                {"Decoder": "D1 · First Threshold (Winner)", "Rule": "Earliest line i where σ(zᵢ) ≥ τ_val (fallback to D0)", "5-Seed D1/D0/D2/D3 HR@1": "94.76% ± 1.64%"},
+                {"Decoder": "D3 · Position Penalty", "Rule": "argmax_i (scoreᵢ − γ · i/W)", "5-Seed D1/D0/D2/D3 HR@1": "94.36% ± 2.20%"},
+                {"Decoder": "D0 · Honest Argmax", "Rule": "Highest logit zᵢ with 100-permutation tie breaking", "5-Seed D1/D0/D2/D3 HR@1": "90.91% ± 1.69%"},
+                {"Decoder": "D2 · Score Jump", "Rule": "Line with maximum positive inflection over previous line", "5-Seed D1/D0/D2/D3 HR@1": "86.46% ± 4.54%"},
+            ]
+        )
+        st.dataframe(dec_df, width="stretch", hide_index=True)
+
+    with tab_res:
+        st.markdown("#### Core Research Findings (9,338 Test Windows · 805 Anomalous)")
+        findings_df = pd.DataFrame(
+            [
+                {
+                    "Study Axis": "Window Detection Equivalence",
+                    "Key Result": "Word TF-IDF + LR (0.9133 AUPRC, 0.11 FA/day) statistically ties Model C (0.9305 ± 0.0170 definitive; p = 0.656) while running on CPU in 0.841 ms.",
+                },
+                {
+                    "Study Axis": "Template-ID SSL Collapse",
+                    "Key Result": "DeepLog (0.2954 AUPRC, 65.30 FA/day) and LogBERT (0.1420 AUPRC, 58.62 FA/day) collapse under vocabulary drift & class imbalance.",
+                },
+                {
+                    "Study Axis": "Multi-Category Cascades (N=117)",
+                    "Key Result": "Model C (L3) achieves 93.85% ± 1.95% D1 HR@1 on multi-category windows (vs 34.19% Pos-0 baseline; 92.55% when onset ≠ majority category).",
+                },
+                {
+                    "Study Axis": "Calibration & Imbalance (60 Runs)",
+                    "Key Result": "Natural unweighted training preserves calibration (Model C ECE 0.0094 legacy / 0.0140 dual-head); focal loss & weighting degrade ECE without improving Model C AUPRC (p > 0.05).",
+                },
+                {
+                    "Study Axis": "2×2 Representation × Objective",
+                    "Key Result": "Dense MiniLM + supervised objective yields +0.3950 AUPRC interaction lift (p < 0.001) over discrete templates and unsupervised reconstruction.",
+                },
+                {
+                    "Study Axis": "Architecture & Encoder Ablations",
+                    "Key Result": "all-MiniLM-L6-v2 balances encoding speed (10.12 ms/win) and accuracy (0.9474 AUPRC Seed 42); 3-layer Transformer beats 1-layer onset HR@1 (93.91% vs 88.57%).",
+                },
+            ]
+        )
+        st.dataframe(findings_df, width="stretch", hide_index=True)
+
+    with tab_paper:
+        st.markdown(
+            """
+            <div class="apple-card">
+                <div class="apple-kpi-label">CONFERENCE PAPER · IEEE DOUBLE-COLUMN</div>
+                <div style="font-size:1.2rem; font-weight:600; color:#1D1D1F; margin-bottom:0.35rem;">
+                    ORVIX: A Two-Tier Framework for Log Anomaly Detection and Root Cause Localization
+                </div>
+                <div style="font-size:0.86rem; color:#6E6E73; margin-bottom:0.8rem;">
+                    Anjali Gurjar, Archie Jindal, Amit Kumar, Avinash Sharma, Akshat Saxena, Anuraag Raj Narayan<br/>
+                    Department of Computer Science and Engineering (AIML), KIET Deemed to be University, Uttar Pradesh, India
+                </div>
+                <div style="font-size:0.9rem; color:#1D1D1F; line-height:1.55;">
+                    <strong>Abstract:</strong> Logs contain vital signals about system failures, yet scale and cascade noise make pinpointing the initiating failure line difficult. ORVIX pairs a lightweight CPU Tier-1 TF-IDF + Logistic Regression screener with a Tier-2 semantic Transformer (Model C) combining frozen all-MiniLM-L6-v2 embeddings, log inter-arrival timing, and joint L3 supervision over window detection, line classification, and onset localization on the IBM BlueGene/L corpus.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown("<div style='height: 0.75rem'></div>", unsafe_allow_html=True)
+
+        if PAPER_PDF_PATH.exists():
+            with open(PAPER_PDF_PATH, "rb") as pdf_file:
+                pdf_bytes = pdf_file.read()
+            st.download_button(
+                label=f"Download Full Research Paper (PDF · {len(pdf_bytes) / 1024:.0f} KB)",
+                data=pdf_bytes,
+                file_name="ORVIX_ICMCSI_PAPER.pdf",
+                mime="application/pdf",
+                type="primary",
+            )
+        else:
+            st.info("Research PDF (`ORVIX_ICMCSI_PAPER.pdf`) is not bundled in this local directory.")
+
+        with st.expander("Paper Structure Summary (Sections I–V)"):
+            st.markdown(
+                "- **I. Introduction**: Motivates separating coarse anomaly screening from earliest-alert initiation localization.\n"
+                "- **II. Literature Survey**: Contrasts clustering, supervised ML (He et al.), sequential/template models (DeepLog, LogBERT, LogAnomaly, LogRobust), parser-free BERT (Le & Zhang), and LLM-assisted diagnosis.\n"
+                "- **III. Methodology**: Details BGL dataset (4,747,963 lines, 214.43 days), 4-step leak-free preprocessing, Tier-1 TF-IDF + LR, Tier-2 dual-head Model C with L3 joint loss, and onset decoders D0–D3.\n"
+                "- **IV. Results**: Reports window detection (Table II), onset HR@1 ablation (Table III), multi-category cascades (Table IV), calibration (Table V), two-tier cascade operating points (Table VI), and one-factor sensitivity ablations (Table VII).\n"
+                "- **V. Conclusion & Future Work**: Summarizes two-tier compute savings (58.39% Tier-2 bypass at 98% recall) and outlines Loghub expansion, drift adaptation, multimodal telemetry, and LLM remediation."
+            )
+
+
+# ---------------------------------------------------------------------------
 # Sidebar Shell
 # ---------------------------------------------------------------------------
 def main() -> None:
@@ -849,7 +1045,7 @@ def main() -> None:
         st.caption("Two-Tier Log Anomaly & Onset Localization")
         st.markdown("---")
 
-        nav_options = ["Live Detection", "Failure Analysis", "Model Evaluation"]
+        nav_options = ["Live Detection", "Failure Analysis", "Model Evaluation", "ORVIX Model Research"]
         cur_nav = st.session_state["nav_page"]
         idx = nav_options.index(cur_nav) if cur_nav in nav_options else 0
         page = st.radio("Navigation", nav_options, index=idx, label_visibility="collapsed")
@@ -878,8 +1074,10 @@ def main() -> None:
         render_live_detection(pipeline, tier1_threshold=tier1_threshold, d1_threshold=d1_threshold)
     elif page == "Failure Analysis":
         render_failure_analysis(pipeline, d1_threshold=d1_threshold)
-    else:
+    elif page == "Model Evaluation":
         render_model_evaluation()
+    else:
+        render_model_research()
 
 
 if __name__ == "__main__":

@@ -61,6 +61,13 @@ DEMO_SHORT_LOG = SAMPLE_DIR / "bgl_demo_short.log"
 DEFAULT_SAMPLE_LOG = SAMPLE_DIR / "bgl_test_sample.log"
 NORMAL_SAMPLE_LOG = SAMPLE_DIR / "BGL_top_2k.log"
 
+# Research paper PDF location (root in research workspace, docs/ in lean deploy repo)
+PAPER_PDF_PATH = (
+    ROOT_DIR / "docs" / "ORVIX_ICMCSI_PAPER.pdf"
+    if (ROOT_DIR / "docs" / "ORVIX_ICMCSI_PAPER.pdf").exists()
+    else ROOT_DIR / "ORVIX_ICMCSI_PAPER.pdf"
+)
+
 # Reported research benchmarks (strictly from ORVIX_ICMCSI_PAPER.pdf Tables II, III, IV, VI)
 REPORTED_PAPER_SUMMARY: Dict[str, Any] = {
     "tier1_auprc": 0.9133,

@@ -34,6 +34,7 @@ COPY app.py train_models.py evaluate_models.py ./
 COPY orvix/ ./orvix/
 COPY checkpoints/ ./checkpoints/
 COPY data/ ./data/
+COPY docs/ ./docs/
 
 EXPOSE 8501
 
