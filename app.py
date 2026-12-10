@@ -1,6 +1,6 @@
 """
 ORVIX: Two-Tier Log Anomaly Detection and Failure-Onset Localization.
-Minimalist Apple-inspired Streamlit dashboard.
+Modern Apple-inspired Streamlit web dashboard with lightweight CSS transitions.
 
 Run with:
     streamlit run app.py
@@ -44,135 +44,451 @@ SENSITIVITY_PRESETS: Dict[str, str] = {
 
 
 # ---------------------------------------------------------------------------
-# Minimalist Apple-Inspired Styling
+# Modern Apple-Style CSS & Lightweight Micro-Animations
 # ---------------------------------------------------------------------------
 def inject_apple_css() -> None:
     st.markdown(
         """
         <style>
+        :root {
+            --apple-bg: #F5F5F7;
+            --apple-surface: #FFFFFF;
+            --apple-surface-glass: rgba(255, 255, 255, 0.82);
+            --apple-border: #E5E5EA;
+            --apple-border-hover: #D2D2D7;
+            --apple-ink: #1D1D1F;
+            --apple-muted: #6E6E73;
+            --apple-subtle: #86868B;
+            --apple-blue: #0071E3;
+            --apple-blue-hover: #0077ED;
+            --apple-green: #34C759;
+            --apple-amber: #FF9500;
+            --apple-red: #FF3B30;
+            --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes appleFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes softPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.9); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
         html, body, [class*="css"] {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
+
         .stApp {
-            background-color: #F5F5F7;
-            color: #1D1D1F;
+            background: radial-gradient(circle at 12% 0%, #FFFFFF 0%, #F5F5F7 48%, #EFEFF4 100%);
+            color: var(--apple-ink);
         }
+
         .block-container {
-            padding-top: 2rem;
+            padding-top: 1.75rem;
             padding-bottom: 3rem;
             max-width: 1240px;
         }
+
+        /* Sidebar */
         section[data-testid="stSidebar"] {
-            background-color: #FFFFFF;
-            border-right: 1px solid #E5E5EA;
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-right: 1px solid var(--apple-border);
         }
+
+        section[data-testid="stSidebar"] [role="radiogroup"] {
+            gap: 0.3rem;
+        }
+
+        section[data-testid="stSidebar"] [role="radiogroup"] label {
+            border-radius: 10px;
+            padding: 0.45rem 0.65rem;
+            transition: background-color 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
+            cursor: pointer;
+        }
+
+        section[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+            background-color: #F2F2F7;
+            transform: translateX(2px);
+        }
+
+        section[data-testid="stSidebar"] [role="radiogroup"] label[data-checked="true"],
+        section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+            background-color: rgba(0, 113, 227, 0.10);
+        }
+
+        section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {
+            color: var(--apple-blue);
+            font-weight: 600;
+        }
+
+        /* Glass Hero Header */
+        .apple-hero {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: var(--apple-surface-glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            border-radius: 18px;
+            padding: 1.2rem 1.45rem;
+            margin-bottom: 1.35rem;
+            animation: appleFadeUp 0.36s var(--ease-apple) both;
+        }
+
+        .apple-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--apple-blue);
+            margin-bottom: 0.25rem;
+        }
+
         .apple-page-title {
-            font-size: 1.85rem;
-            font-weight: 600;
+            font-size: 1.78rem;
+            font-weight: 650;
             letter-spacing: -0.025em;
-            color: #1D1D1F;
-            margin: 0 0 0.2rem 0;
-        }
-        .apple-page-sub {
-            font-size: 0.95rem;
-            color: #6E6E73;
-            margin: 0 0 1.4rem 0;
-            line-height: 1.45;
-        }
-        .apple-card {
-            background: #FFFFFF;
-            border: 1px solid #E5E5EA;
-            border-radius: 14px;
-            padding: 1.05rem 1.2rem;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-            height: 100%;
-        }
-        .apple-kpi-label {
-            font-size: 0.76rem;
-            font-weight: 500;
-            color: #6E6E73;
-            letter-spacing: 0.01em;
-            margin-bottom: 0.35rem;
-        }
-        .apple-kpi-value {
-            font-size: 1.65rem;
-            font-weight: 600;
-            letter-spacing: -0.02em;
-            color: #1D1D1F;
+            color: var(--apple-ink);
+            margin: 0 0 0.22rem 0;
             line-height: 1.15;
         }
+
+        .apple-page-sub {
+            font-size: 0.92rem;
+            color: var(--apple-muted);
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        /* Elevated KPI & Content Cards */
+        .apple-card {
+            background: var(--apple-surface);
+            border: 1px solid var(--apple-border);
+            border-radius: 16px;
+            padding: 1.05rem 1.2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            transition: transform 0.22s var(--ease-apple), box-shadow 0.22s var(--ease-apple), border-color 0.22s ease;
+            animation: appleFadeUp 0.4s var(--ease-apple) both;
+            height: 100%;
+        }
+
+        .apple-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--apple-border-hover);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.055);
+        }
+
+        .apple-kpi-label {
+            font-size: 0.75rem;
+            font-weight: 550;
+            color: var(--apple-muted);
+            letter-spacing: 0.015em;
+            margin-bottom: 0.35rem;
+        }
+
+        .apple-kpi-value {
+            font-size: 1.65rem;
+            font-weight: 650;
+            letter-spacing: -0.025em;
+            color: var(--apple-ink);
+            line-height: 1.15;
+        }
+
         .apple-kpi-sub {
             font-size: 0.78rem;
-            color: #86868B;
-            margin-top: 0.3rem;
+            color: var(--apple-subtle);
+            margin-top: 0.32rem;
         }
+
+        /* Compact Two-Tier Flow Strip */
+        .apple-flow-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.55rem;
+            background: var(--apple-surface);
+            border: 1px solid var(--apple-border);
+            border-radius: 14px;
+            padding: 0.72rem 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.83rem;
+            color: var(--apple-muted);
+            animation: appleFadeUp 0.42s var(--ease-apple) both;
+        }
+
+        .apple-flow-arrow {
+            color: var(--apple-subtle);
+            font-weight: 600;
+        }
+
+        /* Status Pills & Live Dot */
         .apple-pill {
-            display: inline-block;
-            padding: 0.22rem 0.65rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            padding: 0.26rem 0.72rem;
             border-radius: 999px;
             font-size: 0.76rem;
-            font-weight: 500;
+            font-weight: 550;
             background: #F2F2F7;
-            color: #1D1D1F;
-            border: 1px solid #E5E5EA;
+            color: var(--apple-ink);
+            border: 1px solid var(--apple-border);
+            white-space: nowrap;
         }
+
         .apple-pill-ok {
             background: rgba(52, 199, 89, 0.12);
-            color: #1E7E34;
-            border-color: rgba(52, 199, 89, 0.3);
+            color: #1A7F37;
+            border-color: rgba(52, 199, 89, 0.32);
         }
+
+        .apple-pill-blue {
+            background: rgba(0, 113, 227, 0.10);
+            color: #0066CC;
+            border-color: rgba(0, 113, 227, 0.25);
+        }
+
         .apple-pill-warn {
             background: rgba(255, 149, 0, 0.12);
             color: #B25E00;
             border-color: rgba(255, 149, 0, 0.3);
         }
+
         .apple-pill-red {
             background: rgba(255, 59, 48, 0.12);
             color: #C91E15;
             border-color: rgba(255, 59, 48, 0.3);
         }
-        .apple-context-list {
+
+        .apple-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--apple-green);
+            display: inline-block;
+            animation: softPulse 2.4s ease-in-out infinite;
+        }
+
+        /* Modern Tactile Apple Pill Buttons */
+        div[data-testid="stButton"] > button,
+        div[data-testid="stDownloadButton"] > button {
+            border-radius: 980px !important;
+            font-weight: 550 !important;
+            font-size: 0.88rem !important;
+            padding: 0.48rem 1.15rem !important;
+            transition: transform 0.18s var(--ease-apple), box-shadow 0.2s var(--ease-apple), background-color 0.18s ease, border-color 0.18s ease !important;
+        }
+
+        div[data-testid="stButton"] > button[kind="primary"],
+        div[data-testid="stDownloadButton"] > button[kind="primary"] {
+            background: linear-gradient(180deg, #147CE5 0%, #0071E3 100%) !important;
+            border: 1px solid #006AD4 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 2px 10px rgba(0, 113, 227, 0.22) !important;
+        }
+
+        div[data-testid="stButton"] > button[kind="primary"]:hover,
+        div[data-testid="stDownloadButton"] > button[kind="primary"]:hover {
+            background: linear-gradient(180deg, #1E85ED 0%, #0077ED 100%) !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 6px 18px rgba(0, 113, 227, 0.30) !important;
+        }
+
+        div[data-testid="stButton"] > button[kind="secondary"],
+        div[data-testid="stDownloadButton"] > button[kind="secondary"] {
+            background: #FFFFFF !important;
+            border: 1px solid var(--apple-border-hover) !important;
+            color: var(--apple-ink) !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+        }
+
+        div[data-testid="stButton"] > button[kind="secondary"]:hover,
+        div[data-testid="stDownloadButton"] > button[kind="secondary"]:hover {
+            background: #F5F5F7 !important;
+            border-color: #AEAEB2 !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
+        }
+
+        div[data-testid="stButton"] > button:active,
+        div[data-testid="stDownloadButton"] > button:active {
+            transform: scale(0.98) !important;
+        }
+
+        /* Segmented Apple Tabs */
+        .stTabs [data-baseweb="tab-list"] {
+            background: #E8E8ED;
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+            width: fit-content;
+            border-bottom: none !important;
+            margin-bottom: 1rem;
+        }
+
+        .stTabs [data-baseweb="tab"] {
+            height: 34px;
+            border-radius: 9px !important;
+            padding: 0 16px !important;
+            font-size: 0.86rem !important;
+            font-weight: 500 !important;
+            color: var(--apple-muted) !important;
+            background: transparent !important;
+            border: none !important;
+            transition: background-color 0.2s var(--ease-apple), color 0.2s ease, box-shadow 0.2s ease !important;
+        }
+
+        .stTabs [data-baseweb="tab"]:hover {
+            color: var(--apple-ink) !important;
+        }
+
+        .stTabs [aria-selected="true"] {
+            background: #FFFFFF !important;
+            color: var(--apple-ink) !important;
+            font-weight: 600 !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        .stTabs [data-baseweb="tab-highlight"],
+        .stTabs [data-baseweb="tab-border"] {
+            display: none !important;
+        }
+
+        /* Chart & DataFrame Card Wrappers */
+        div[data-testid="stPlotlyChart"] {
             background: #FFFFFF;
-            border: 1px solid #E5E5EA;
+            border: 1px solid var(--apple-border);
+            border-radius: 16px;
+            padding: 0.65rem 0.75rem 0.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
+            animation: appleFadeUp 0.42s var(--ease-apple) both;
+        }
+
+        div[data-testid="stPlotlyChart"]:hover {
+            border-color: var(--apple-border-hover);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.045);
+        }
+
+        div[data-testid="stDataFrame"] {
+            border: 1px solid var(--apple-border);
             border-radius: 14px;
             overflow: hidden;
-            margin-bottom: 1.25rem;
+            background: #FFFFFF;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
         }
+
+        /* File Uploader Dropzone */
+        div[data-testid="stFileUploaderDropzone"] {
+            background: #FFFFFF;
+            border: 1.5px dashed var(--apple-border-hover);
+            border-radius: 14px;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        div[data-testid="stFileUploaderDropzone"]:hover {
+            border-color: var(--apple-blue);
+            background: rgba(0, 113, 227, 0.025);
+        }
+
+        /* Context Log List */
+        .apple-context-list {
+            background: var(--apple-surface);
+            border: 1px solid var(--apple-border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            margin-bottom: 1.25rem;
+            animation: appleFadeUp 0.42s var(--ease-apple) both;
+        }
+
         .apple-context-row {
-            padding: 0.72rem 1rem;
+            padding: 0.75rem 1.05rem;
             border-bottom: 1px solid #F2F2F7;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.81rem;
-            line-height: 1.45;
+            line-height: 1.48;
+            transition: background-color 0.16s ease;
         }
+
         .apple-context-row:last-child {
             border-bottom: none;
         }
+
         .apple-row-onset {
             background: rgba(255, 59, 48, 0.08);
-            border-left: 3px solid #FF3B30;
+            border-left: 3.5px solid var(--apple-red);
         }
+
         .apple-row-elevated {
             background: rgba(255, 149, 0, 0.06);
-            border-left: 3px solid #FF9500;
+            border-left: 3.5px solid var(--apple-amber);
         }
+
         .apple-row-normal {
             background: #FFFFFF;
-            border-left: 3px solid transparent;
+            border-left: 3.5px solid transparent;
         }
+
+        .apple-row-normal:hover {
+            background: #FAFAFC;
+        }
+
         .apple-row-meta {
-            color: #6E6E73;
+            color: var(--apple-muted);
             font-size: 0.74rem;
-            margin-bottom: 0.18rem;
+            margin-bottom: 0.2rem;
         }
-        div[data-testid="stDataFrame"] {
-            border: 1px solid #E5E5EA;
-            border-radius: 12px;
-            overflow: hidden;
+
+        /* Clean Expander */
+        div[data-testid="stExpander"] {
             background: #FFFFFF;
+            border: 1px solid var(--apple-border);
+            border-radius: 14px;
+            overflow: hidden;
         }
         </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_hero(eyebrow: str, title: str, subtitle: str, badge_html: str = "") -> None:
+    right_html = f"<div>{badge_html}</div>" if badge_html else ""
+    st.markdown(
+        f"""
+        <div class="apple-hero">
+            <div>
+                <div class="apple-eyebrow">{eyebrow}</div>
+                <h1 class="apple-page-title">{title}</h1>
+                <p class="apple-page-sub">{subtitle}</p>
+            </div>
+            {right_html}
+        </div>
         """,
         unsafe_allow_html=True,
     )
@@ -198,18 +514,19 @@ def fmt_epoch(epoch: int) -> str:
     return datetime.fromtimestamp(epoch, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
 
-def apply_apple_plotly_layout(fig: go.Figure, title: str = "", height: int = 360) -> go.Figure:
+def apply_apple_plotly_layout(fig: go.Figure, title: str = "", height: int = 350) -> go.Figure:
     fig.update_layout(
         template="plotly_white",
-        title=dict(text=title, font=dict(size=15, color="#1D1D1F"), x=0.0, xanchor="left") if title else None,
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF",
+        title=dict(text=title, font=dict(size=14, color="#1D1D1F"), x=0.0, xanchor="left") if title else None,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="-apple-system, BlinkMacSystemFont, Inter, sans-serif", color="#1D1D1F", size=12),
         height=height,
-        margin=dict(l=48, r=20, t=48 if title else 24, b=42),
+        margin=dict(l=46, r=18, t=44 if title else 22, b=40),
         xaxis=dict(showgrid=False, linecolor="#E5E5EA", zeroline=False),
         yaxis=dict(gridcolor="#F2F2F7", linecolor="#E5E5EA", zeroline=False),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, bgcolor="rgba(0,0,0,0)"),
+        hoverlabel=dict(bgcolor="#1D1D1F", bordercolor="#1D1D1F", font=dict(color="#FFFFFF", size=12)),
     )
     return fig
 
@@ -260,20 +577,23 @@ def run_analysis(
 # Page 1: Live Detection
 # ---------------------------------------------------------------------------
 def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_threshold: float) -> None:
-    st.markdown('<h1 class="apple-page-title">Live Detection</h1>', unsafe_allow_html=True)
-    st.markdown(
-        '<p class="apple-page-sub">'
-        "Screen 100-line BGL log windows with Tier-1 TF-IDF and verify anomalies + failure onset with Tier-2 Model C."
-        "</p>",
-        unsafe_allow_html=True,
+    badge = (
+        f'<span class="apple-pill apple-pill-ok"><span class="apple-dot"></span>Two-Tier Ready · {pipeline.status.device.upper()}</span>'
+        if pipeline.status.all_ready
+        else '<span class="apple-pill apple-pill-warn">Checkpoints Required</span>'
+    )
+    render_hero(
+        eyebrow="ORVIX · LIVE STREAM",
+        title="Live Detection",
+        subtitle="Screen 100-line BGL log windows with Tier-1 TF-IDF and verify failure onset with Tier-2 Model C.",
+        badge_html=badge,
     )
 
     if not pipeline.status.tier1_ready:
         st.error("Checkpoints are missing. Run `python train_models.py` locally and refresh.")
         return
 
-    # Clean single input row
-    c_mode, c_input = st.columns([1.2, 2.8])
+    c_mode, c_input = st.columns([1.15, 2.85])
     with c_mode:
         input_mode = st.radio("Log Source", ["Sample Log", "Upload File"], horizontal=True)
 
@@ -304,7 +624,6 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
                 raw_bytes = uploaded.getvalue()
                 source_name = uploaded.name
 
-    # Auto-run cleanly on sample or uploaded log (<2 MB) or button press
     run_key = (source_name, len(raw_bytes) if raw_bytes else 0, round(tier1_threshold, 6))
     is_small = raw_bytes is not None and len(raw_bytes) < 2_000_000
     manual_trigger = False
@@ -335,7 +654,6 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
     parse_summary: ParseSummary = bundle["parse_summary"]
     inf: Optional[PipelineInferenceResult] = bundle["inference"]
 
-    # Show parse warnings only when genuinely relevant (malformed, empty, missing timestamps)
     for warn in parse_summary.warnings:
         if "omitted per the ORVIX" not in warn:
             st.warning(warn)
@@ -364,7 +682,26 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
             f"Tier-1: {inf.tier1_ms:.1f} ms · Tier-2: {inf.tier2_ms:.1f} ms",
         )
 
-    st.markdown("<div style='height: 1rem'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 0.75rem'></div>", unsafe_allow_html=True)
+
+    # Compact two-tier flow indicator
+    t2_badge = (
+        f'<span class="apple-pill apple-pill-ok">Tier 2 · Model C verified {inf.tier2_verified_anomalies}/{inf.tier2_analyzed_count}</span>'
+        if inf.tier2_executed
+        else '<span class="apple-pill">Tier 2 · Standby (0 flagged)</span>'
+    )
+    st.markdown(
+        f"""
+        <div class="apple-flow-strip">
+            <span class="apple-pill apple-pill-blue">Tier 1 · CPU TF-IDF Gate (τ₁ = {inf.tier1_threshold:.4f})</span>
+            <span class="apple-flow-arrow">→</span>
+            <span>Forwarded <strong>{inf.tier1_flagged_count}</strong> of {inf.total_windows} windows</span>
+            <span class="apple-flow-arrow">→</span>
+            {t2_badge}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     # Window Anomaly Probability Timeline
     win_ids = [r.window_index for r in inf.results]
@@ -383,8 +720,7 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
             x=win_ids,
             y=t1_probs,
             name="Tier-1 Score (TF-IDF + LR)",
-            marker_color=bar_colors,
-            marker_line_width=0,
+            marker=dict(color=bar_colors, cornerradius=6),
             hovertemplate="Window %{x}<br>Tier-1 Prob: %{y:.4f}<extra></extra>",
         )
     )
@@ -409,7 +745,7 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
     )
     apply_apple_plotly_layout(fig, title="Window Anomaly Scores", height=330)
     fig.update_xaxes(title_text="Window Index", dtick=1 if len(win_ids) <= 20 else None)
-    fig.update_yaxes(title_text="Probability", range=[0.0, 1.06])
+    fig.update_yaxes(title_text="Probability", range=[0.0, 1.08])
     st.plotly_chart(fig, width="stretch")
 
     # Window Summary Table & Clean Jump Action
@@ -433,7 +769,8 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
         )
     st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
-    c_pick, c_go, c_dl = st.columns([2.5, 1.1, 1.1])
+    st.markdown("<div style='height: 0.45rem'></div>", unsafe_allow_html=True)
+    c_pick, c_go, c_dl = st.columns([2.4, 1.15, 1.15])
     with c_pick:
         cur_idx = st.session_state.get("selected_window_idx", 0)
         if cur_idx not in win_ids:
@@ -468,12 +805,11 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
 # Page 2: Failure Analysis
 # ---------------------------------------------------------------------------
 def render_failure_analysis(pipeline: ORVIXPipeline, d1_threshold: float) -> None:
-    st.markdown('<h1 class="apple-page-title">Failure Analysis</h1>', unsafe_allow_html=True)
-    st.markdown(
-        '<p class="apple-page-sub">'
-        "Pinpoint the predicted earliest alert line inside a 100-line window (operational onset proxy, not causal root-cause proof)."
-        "</p>",
-        unsafe_allow_html=True,
+    render_hero(
+        eyebrow="ORVIX · ONSET LOCALIZATION",
+        title="Failure Analysis",
+        subtitle="Pinpoint the predicted earliest alert line inside a 100-line window (operational onset proxy).",
+        badge_html='<span class="apple-pill apple-pill-blue">Model C · D1 Decoder</span>',
     )
 
     bundle = st.session_state.get("analysis_bundle")
@@ -526,7 +862,6 @@ def render_failure_analysis(pipeline: ORVIXPipeline, d1_threshold: float) -> Non
     onset_pos = res.predicted_onset_pos
     onset_line = win.lines[onset_pos]
 
-    # 3 Clean KPI Cards
     c1, c2, c3 = st.columns(3)
     with c1:
         render_kpi(
@@ -547,9 +882,8 @@ def render_failure_analysis(pipeline: ORVIXPipeline, d1_threshold: float) -> Non
             f"Decoder D1 (threshold {inf.d1_onset_threshold:.2f})",
         )
 
-    st.markdown("<div style='height: 1rem'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 0.9rem'></div>", unsafe_allow_html=True)
 
-    # Line-level probability curve
     positions = list(range(len(win.lines)))
     line_probs = res.line_probs.astype(float)
     bar_colors = [
@@ -562,8 +896,7 @@ def render_failure_analysis(pipeline: ORVIXPipeline, d1_threshold: float) -> Non
         go.Bar(
             x=positions,
             y=line_probs,
-            marker_color=bar_colors,
-            marker_line_width=0,
+            marker=dict(color=bar_colors, cornerradius=4),
             hovertemplate="Pos %{x} (Line %{customdata[0]})<br>Score: %{y:.4f}<br>%{customdata[1]}<extra></extra>",
             customdata=[[ln.line_number, ln.raw_message[:75] or ln.masked_message[:75]] for ln in win.lines],
         )
@@ -585,13 +918,12 @@ def render_failure_analysis(pipeline: ORVIXPipeline, d1_threshold: float) -> Non
             showlegend=False,
         )
     )
-    apply_apple_plotly_layout(fig, title=f"Line-Level Alert Scores · Window #{selected_idx}", height=310)
+    apply_apple_plotly_layout(fig, title=f"Line-Level Alert Scores · Window #{selected_idx}", height=315)
     fig.update_xaxes(title_text="Intra-Window Line Position (0–99)")
     fig.update_yaxes(title_text="Alert Score", range=[0.0, 1.15])
     fig.update_layout(showlegend=False)
     st.plotly_chart(fig, width="stretch")
 
-    # Surrounding context card list (clean Apple rows)
     st.markdown("#### Context Around Predicted Onset")
     ctx_start = max(0, onset_pos - 3)
     ctx_end = min(len(win.lines), onset_pos + 5)
@@ -618,7 +950,6 @@ def render_failure_analysis(pipeline: ORVIXPipeline, d1_threshold: float) -> Non
     rows_html.append("</div>")
     st.markdown("".join(rows_html), unsafe_allow_html=True)
 
-    # Full 100-line viewer
     st.markdown("#### All 100 Log Lines")
     view_filter = st.radio("Show", ["All 100 Lines", "Elevated & Onset Only"], horizontal=True, label_visibility="collapsed")
     line_rows = []
@@ -659,19 +990,16 @@ def render_failure_analysis(pipeline: ORVIXPipeline, d1_threshold: float) -> Non
 # Page 3: Model Evaluation (Reported Benchmarks)
 # ---------------------------------------------------------------------------
 def render_model_evaluation() -> None:
-    st.markdown('<h1 class="apple-page-title">Model Evaluation</h1>', unsafe_allow_html=True)
-    st.markdown(
-        '<p class="apple-page-sub">'
-        "Reported benchmark metrics from the ORVIX paper on the chronological IBM BGL test split "
-        "(9,338 windows · 805 anomalous · 61.41 days) — separate from live log inference."
-        "</p>",
-        unsafe_allow_html=True,
+    render_hero(
+        eyebrow="ORVIX · REPORTED BENCHMARKS",
+        title="Model Evaluation",
+        subtitle="Reported IBM BGL test-split benchmarks (9,338 windows · 805 anomalous · 61.41 days), separate from live inference.",
+        badge_html='<span class="apple-pill">Reported Paper Metrics</span>',
     )
 
     bench = load_benchmarks_cached()
     s = bench["summary"]
 
-    # 6 Core Reported KPI Cards (3 x 2 grid)
     r1_c1, r1_c2, r1_c3 = st.columns(3)
     with r1_c1:
         render_kpi("Tier-1 AUPRC", f"{s['tier1_auprc']:.4f}", "Word TF-IDF (10k, 1–2) + LR (C=1.0)")
@@ -694,7 +1022,7 @@ def render_model_evaluation() -> None:
     with r2_c3:
         render_kpi("End-to-End D1 HR@1", s["e2e_r98_d1_hr1"], "98%-Val-Recall gate · 0.20 verified FA/day")
 
-    st.markdown("<div style='height: 1.25rem'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 1.1rem'></div>", unsafe_allow_html=True)
 
     tab_det, tab_data, tab_loc = st.tabs(["Detection & Models", "Dataset & Timeline", "Onset Localization"])
 
@@ -712,7 +1040,7 @@ def render_model_evaluation() -> None:
                             y=info["prec"],
                             mode="lines",
                             name=name,
-                            line=dict(color=info["color"], width=2.2, dash=info["dash"]),
+                            line=dict(color=info["color"], width=2.3, dash=info["dash"]),
                         )
                     )
                 fig_pr.add_hline(y=0.2954, line_dash="dash", line_color="#FF9500", annotation_text="DeepLog (0.2954)")
@@ -723,10 +1051,10 @@ def render_model_evaluation() -> None:
 
         with col_cmp:
             fig_cmp = go.Figure()
-            fig_cmp.add_trace(go.Bar(name="AUPRC", x=df_t2["Model"], y=df_t2["AUPRC_num"], marker_color="#0071E3"))
-            fig_cmp.add_trace(go.Bar(name="Unseen AUPRC", x=df_t2["Model"], y=df_t2["Unseen_num"], marker_color="#34C759"))
+            fig_cmp.add_trace(go.Bar(name="AUPRC", x=df_t2["Model"], y=df_t2["AUPRC_num"], marker=dict(color="#0071E3", cornerradius=5)))
+            fig_cmp.add_trace(go.Bar(name="Unseen AUPRC", x=df_t2["Model"], y=df_t2["Unseen_num"], marker=dict(color="#34C759", cornerradius=5)))
             apply_apple_plotly_layout(fig_cmp, title="Detection & Drift Generalization (Table II)", height=360)
-            fig_cmp.update_layout(barmode="group", margin=dict(l=48, r=20, t=48, b=95))
+            fig_cmp.update_layout(barmode="group", margin=dict(l=46, r=18, t=44, b=95))
             fig_cmp.update_yaxes(range=[0, 1.05])
             st.plotly_chart(fig_cmp, width="stretch")
 
@@ -742,8 +1070,8 @@ def render_model_evaluation() -> None:
         with c_sp:
             df_sp = bgl["splits"]
             fig_sp = go.Figure()
-            fig_sp.add_trace(go.Bar(name="Normal", x=df_sp["Split"], y=df_sp["Normal"], marker_color="#0071E3"))
-            fig_sp.add_trace(go.Bar(name="Anomalous", x=df_sp["Split"], y=df_sp["Anomalous"], marker_color="#FF3B30"))
+            fig_sp.add_trace(go.Bar(name="Normal", x=df_sp["Split"], y=df_sp["Normal"], marker=dict(color="#0071E3", cornerradius=5)))
+            fig_sp.add_trace(go.Bar(name="Anomalous", x=df_sp["Split"], y=df_sp["Anomalous"], marker=dict(color="#FF3B30", cornerradius=5)))
             apply_apple_plotly_layout(fig_sp, title="BGL Split Class Distribution", height=340)
             fig_sp.update_layout(barmode="stack")
             fig_sp.update_yaxes(title_text="Windows")
@@ -756,7 +1084,7 @@ def render_model_evaluation() -> None:
                     x=df_cat["Windows"][::-1],
                     y=df_cat["Category"][::-1],
                     orientation="h",
-                    marker_color="#FF9500",
+                    marker=dict(color="#FF9500", cornerradius=5),
                 )
             )
             apply_apple_plotly_layout(fig_cat, title="Top 10 Alert Categories (Test Split)", height=340)
@@ -771,7 +1099,7 @@ def render_model_evaluation() -> None:
                     x=daily_df["day_index"],
                     y=daily_df["total_windows"],
                     name="Total Windows / Day",
-                    marker_color="rgba(0, 113, 227, 0.35)",
+                    marker=dict(color="rgba(0, 113, 227, 0.35)", cornerradius=3),
                 ),
                 secondary_y=False,
             )
@@ -797,11 +1125,11 @@ def render_model_evaluation() -> None:
         c_l1, c_l2 = st.columns(2)
         with c_l1:
             fig_loc = go.Figure()
-            fig_loc.add_trace(go.Bar(name="D1 First-Alert HR@1 (%)", x=df_t3["Loss / Baseline"], y=df_t3["D1_num"], marker_color="#34C759"))
-            fig_loc.add_trace(go.Bar(name="D0 Argmax HR@1 (%)", x=df_t3["Loss / Baseline"], y=df_t3["D0_num"], marker_color="#0071E3"))
+            fig_loc.add_trace(go.Bar(name="D1 First-Alert HR@1 (%)", x=df_t3["Loss / Baseline"], y=df_t3["D1_num"], marker=dict(color="#34C759", cornerradius=5)))
+            fig_loc.add_trace(go.Bar(name="D0 Argmax HR@1 (%)", x=df_t3["Loss / Baseline"], y=df_t3["D0_num"], marker=dict(color="#0071E3", cornerradius=5)))
             fig_loc.add_hline(y=57.52, line_dash="dot", line_color="#FF3B30", annotation_text="Index-0 (57.5%)")
             apply_apple_plotly_layout(fig_loc, title="First-Alert HR@1 by Loss & Decoder (Table III)", height=360)
-            fig_loc.update_layout(barmode="group", margin=dict(l=48, r=20, t=48, b=95))
+            fig_loc.update_layout(barmode="group", margin=dict(l=46, r=18, t=44, b=95))
             fig_loc.update_yaxes(range=[0, 105])
             st.plotly_chart(fig_loc, width="stretch")
 
@@ -813,8 +1141,8 @@ def render_model_evaluation() -> None:
                     mode="markers+lines+text",
                     text=[op.split(":")[1].strip() if ":" in op else op for op in df_t6["Operating Point"]],
                     textposition="top center",
-                    marker=dict(size=10, color="#0071E3"),
-                    line=dict(color="#0071E3", width=2),
+                    marker=dict(size=10, color="#0071E3", line=dict(width=1.5, color="#FFFFFF")),
+                    line=dict(color="#0071E3", width=2.2),
                 )
             )
             apply_apple_plotly_layout(fig_cas, title="Two-Tier Cascade Tradeoff (Table VI)", height=360)
@@ -839,12 +1167,11 @@ def render_model_evaluation() -> None:
 # Page 4: ORVIX Model Research
 # ---------------------------------------------------------------------------
 def render_model_research() -> None:
-    st.markdown('<h1 class="apple-page-title">ORVIX Model Research</h1>', unsafe_allow_html=True)
-    st.markdown(
-        '<p class="apple-page-sub">'
-        "Methodology, anti-leakage preprocessing pipeline, dual-tier model design, empirical findings, and full research paper."
-        "</p>",
-        unsafe_allow_html=True,
+    render_hero(
+        eyebrow="ORVIX · RESEARCH OVERVIEW",
+        title="ORVIX Model Research",
+        subtitle="Anti-leakage BGL preprocessing, dual-tier model design, empirical findings, and full conference paper.",
+        badge_html='<span class="apple-pill apple-pill-blue">IEEE Double-Column Paper</span>',
     )
 
     tab_prep, tab_arch, tab_res, tab_paper = st.tabs(
@@ -862,7 +1189,7 @@ def render_model_research() -> None:
         with c4:
             render_kpi("Test Unseen Drift", "55.0%", "46.29% OOV tokens · 9.5× anomaly shift")
 
-        st.markdown("<div style='height: 1rem'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height: 0.9rem'></div>", unsafe_allow_html=True)
         st.markdown("#### Four Anti-Leakage Preprocessing Steps")
         steps_df = pd.DataFrame(
             [
@@ -894,7 +1221,7 @@ def render_model_research() -> None:
         st.markdown(
             """
             <div class="apple-card">
-                <div style="font-size:0.9rem; line-height:1.6;">
+                <div style="font-size:0.9rem; line-height:1.65;">
                     <strong>Window Label (y ∈ {0, 1}):</strong> 1 if window contains at least one alert line, else 0.<br/>
                     <strong>Onset Position (k* ∈ {0, …, 99}):</strong> Index of the earliest alert line when y = 1. Because BGL has no causal dependency graph, <code>k*</code> serves as an operational proxy for failure initiation rather than causal root-cause proof.<br/>
                     <strong>40-Burst Stratified Audit (10–352 alerts, 11 subsystems):</strong> 38/40 (95.0%) earliest alerts matched initiating hardware/kernel/runtime fault triggers (e.g., <code>KERNSTOR</code>, <code>KERNREC</code>, <code>KERNRTSP</code>, <code>KERNTERM</code>, <code>KERNPOW</code>); 2/40 (5.0%) were low-severity hardware precursors one line prior.
@@ -912,7 +1239,7 @@ def render_model_research() -> None:
                 <div class="apple-card">
                     <div class="apple-kpi-label">TIER 1 · LIGHTWEIGHT SCREENER</div>
                     <div style="font-size:1.15rem; font-weight:600; margin-bottom:0.5rem;">Word TF-IDF + Logistic Regression</div>
-                    <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.6;">
+                    <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.65;">
                         <li><strong>Input:</strong> Space-joined masked payloads across 100-line window</li>
                         <li><strong>Vectorizer:</strong> Sublinear word TF-IDF, n-grams (1, 2), vocab 10,000</li>
                         <li><strong>Classifier:</strong> L2 Logistic Regression (C = 1.0, lbfgs)</li>
@@ -929,7 +1256,7 @@ def render_model_research() -> None:
                 <div class="apple-card">
                     <div class="apple-kpi-label">TIER 2 · SEMANTIC LOCALIZER</div>
                     <div style="font-size:1.15rem; font-weight:600; margin-bottom:0.5rem;">Model C (L3 Dual-Head Transformer)</div>
-                    <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.6;">
+                    <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.65;">
                         <li><strong>Embeddings:</strong> Frozen <code>all-MiniLM-L6-v2</code> (unnormalized mean pool, max_len=128, 384-D)</li>
                         <li><strong>Temporal Feature:</strong> δᵢ = log(1 + max(0, Δtᵢ)) concatenated → 385-D → 384-D</li>
                         <li><strong>Backbone:</strong> 3-layer Pre-LN Transformer (6 heads, FFN 1024, GELU, dropout 0.1, 4.43M params)</li>
@@ -941,15 +1268,15 @@ def render_model_research() -> None:
                 unsafe_allow_html=True,
             )
 
-        st.markdown("<div style='height: 1rem'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height: 0.9rem'></div>", unsafe_allow_html=True)
         st.markdown("#### L3 Joint Multi-Task Loss & Onset Decoders")
         st.latex(r"\mathcal{L}_3 = \mathcal{L}_{\mathrm{det}} + 1.0\,\mathcal{L}_{\mathrm{line\_bce}} + 2.0\,\mathcal{L}_{\mathrm{onset\_ce}}, \qquad \mathcal{L}_{\mathrm{onset\_ce}} = -\log \frac{\exp(z_{k^*})}{\sum_{j=0}^{W-1} \exp(z_j)}")
         dec_df = pd.DataFrame(
             [
-                {"Decoder": "D1 · First Threshold (Winner)", "Rule": "Earliest line i where σ(zᵢ) ≥ τ_val (fallback to D0)", "5-Seed D1/D0/D2/D3 HR@1": "94.76% ± 1.64%"},
-                {"Decoder": "D3 · Position Penalty", "Rule": "argmax_i (scoreᵢ − γ · i/W)", "5-Seed D1/D0/D2/D3 HR@1": "94.36% ± 2.20%"},
-                {"Decoder": "D0 · Honest Argmax", "Rule": "Highest logit zᵢ with 100-permutation tie breaking", "5-Seed D1/D0/D2/D3 HR@1": "90.91% ± 1.69%"},
-                {"Decoder": "D2 · Score Jump", "Rule": "Line with maximum positive inflection over previous line", "5-Seed D1/D0/D2/D3 HR@1": "86.46% ± 4.54%"},
+                {"Decoder": "D1 · First Threshold (Winner)", "Rule": "Earliest line i where σ(zᵢ) ≥ τ_val (fallback to D0)", "5-Seed First-Alert HR@1": "94.76% ± 1.64%"},
+                {"Decoder": "D3 · Position Penalty", "Rule": "argmax_i (scoreᵢ − γ · i/W)", "5-Seed First-Alert HR@1": "94.36% ± 2.20%"},
+                {"Decoder": "D0 · Honest Argmax", "Rule": "Highest logit zᵢ with 100-permutation tie breaking", "5-Seed First-Alert HR@1": "90.91% ± 1.69%"},
+                {"Decoder": "D2 · Score Jump", "Rule": "Line with maximum positive inflection over previous line", "5-Seed First-Alert HR@1": "86.46% ± 4.54%"},
             ]
         )
         st.dataframe(dec_df, width="stretch", hide_index=True)
@@ -998,7 +1325,7 @@ def render_model_research() -> None:
                     Anjali Gurjar, Archie Jindal, Amit Kumar, Avinash Sharma, Akshat Saxena, Anuraag Raj Narayan<br/>
                     Department of Computer Science and Engineering (AIML), KIET Deemed to be University, Uttar Pradesh, India
                 </div>
-                <div style="font-size:0.9rem; color:#1D1D1F; line-height:1.55;">
+                <div style="font-size:0.9rem; color:#1D1D1F; line-height:1.58;">
                     <strong>Abstract:</strong> Logs contain vital signals about system failures, yet scale and cascade noise make pinpointing the initiating failure line difficult. ORVIX pairs a lightweight CPU Tier-1 TF-IDF + Logistic Regression screener with a Tier-2 semantic Transformer (Model C) combining frozen all-MiniLM-L6-v2 embeddings, log inter-arrival timing, and joint L3 supervision over window detection, line classification, and onset localization on the IBM BlueGene/L corpus.
                 </div>
             </div>
@@ -1061,7 +1388,7 @@ def main() -> None:
         st.markdown("---")
         if pipeline.status.all_ready:
             st.markdown(
-                f'<span class="apple-pill apple-pill-ok">Ready · {pipeline.status.device.upper()}</span>',
+                f'<span class="apple-pill apple-pill-ok"><span class="apple-dot"></span>Ready · {pipeline.status.device.upper()}</span>',
                 unsafe_allow_html=True,
             )
         else:
