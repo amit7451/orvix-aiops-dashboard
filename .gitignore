@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Local caches & raw large corpora
+.cache/
+*.log.gz
+data/BGL.log
+data/bgl_parsed.pkl
+data/bgl_windows_100.pkl
+data/minilm_embeddings_cache.pt
+data/events.npz
+data/revision_experiments/encoder_caches/
+data/revision_experiments/definitive_modelc_checkpoints/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

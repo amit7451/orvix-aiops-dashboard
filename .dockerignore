@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.git/
+.gitignore
+.env
+.cache/
+tests/
+README.md
+data/BGL.log
+data/events.npz
+data/minilm_embeddings_cache.pt

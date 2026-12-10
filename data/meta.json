@@ -1,0 +1,359 @@
+{
+  "version": "bench-v1",
+  "created_at": "2026-10-15 18:19:01 UTC",
+  "git_commit": "ba8f640e3c8a7a6229d7352fc1eecd43d6d78c6c",
+  "counts": {
+    "total_windows": 47479,
+    "train_windows": 34184,
+    "val_windows": 3432,
+    "test_windows": 9338,
+    "gap_windows": 525,
+    "total_valid_lines": 4747963,
+    "dropped_partial_lines": 63,
+    "total_alert_lines": 348460,
+    "total_incidents": 77888,
+    "train_drain_clusters": 295
+  },
+  "epoch0": 1117838570,
+  "test_days": 61.4084,
+  "val_days": 44.1746,
+  "train_days": 108.8504,
+  "gap_seconds": 300,
+  "window_size": 100,
+  "sha256": {
+    "manifest.parquet": "5b6dac44e2c1dd65dfb6f18d7ee012396a6a6e132d56c607d359e41b514fa067",
+    "events.npz": "9384d4f2ef2ec877056668e379980169627808497d6e47a28c300ae5027d755b",
+    "categories.csv": "4939a921675364dce4f2a8f278db167d8f8ca6ac165b679e82a620c08dd1eed0"
+  },
+  "category_vocabulary": [
+    {
+      "category": "APPALLOC",
+      "category_idx": 0,
+      "train_windows": 4,
+      "val_windows": 0,
+      "test_windows": 0,
+      "total_windows": 4
+    },
+    {
+      "category": "APPBUSY",
+      "category_idx": 1,
+      "train_windows": 7,
+      "val_windows": 0,
+      "test_windows": 0,
+      "total_windows": 7
+    },
+    {
+      "category": "APPCHILD",
+      "category_idx": 2,
+      "train_windows": 5,
+      "val_windows": 0,
+      "test_windows": 1,
+      "total_windows": 6
+    },
+    {
+      "category": "APPOUT",
+      "category_idx": 3,
+      "train_windows": 0,
+      "val_windows": 0,
+      "test_windows": 10,
+      "total_windows": 10
+    },
+    {
+      "category": "APPREAD",
+      "category_idx": 4,
+      "train_windows": 66,
+      "val_windows": 0,
+      "test_windows": 0,
+      "total_windows": 66
+    },
+    {
+      "category": "APPRES",
+      "category_idx": 5,
+      "train_windows": 18,
+      "val_windows": 3,
+      "test_windows": 38,
+      "total_windows": 59
+    },
+    {
+      "category": "APPSEV",
+      "category_idx": 6,
+      "train_windows": 237,
+      "val_windows": 103,
+      "test_windows": 456,
+      "total_windows": 796
+    },
+    {
+      "category": "APPTO",
+      "category_idx": 7,
+      "train_windows": 0,
+      "val_windows": 0,
+      "test_windows": 25,
+      "total_windows": 25
+    },
+    {
+      "category": "APPTORUS",
+      "category_idx": 8,
+      "train_windows": 2,
+      "val_windows": 0,
+      "test_windows": 2,
+      "total_windows": 4
+    },
+    {
+      "category": "APPUNAV",
+      "category_idx": 9,
+      "train_windows": 31,
+      "val_windows": 0,
+      "test_windows": 0,
+      "total_windows": 31
+    },
+    {
+      "category": "KERNBIT",
+      "category_idx": 10,
+      "train_windows": 0,
+      "val_windows": 1,
+      "test_windows": 0,
+      "total_windows": 1
+    },
+    {
+      "category": "KERNCON",
+      "category_idx": 11,
+      "train_windows": 8,
+      "val_windows": 6,
+      "test_windows": 2,
+      "total_windows": 16
+    },
+    {
+      "category": "KERNDTLB",
+      "category_idx": 12,
+      "train_windows": 1794,
+      "val_windows": 0,
+      "test_windows": 11,
+      "total_windows": 1805
+    },
+    {
+      "category": "KERNEXT",
+      "category_idx": 13,
+      "train_windows": 1,
+      "val_windows": 0,
+      "test_windows": 0,
+      "total_windows": 1
+    },
+    {
+      "category": "KERNFLOAT",
+      "category_idx": 14,
+      "train_windows": 0,
+      "val_windows": 1,
+      "test_windows": 1,
+      "total_windows": 2
+    },
+    {
+      "category": "KERNMC",
+      "category_idx": 15,
+      "train_windows": 136,
+      "val_windows": 97,
+      "test_windows": 85,
+      "total_windows": 318
+    },
+    {
+      "category": "KERNMICRO",
+      "category_idx": 16,
+      "train_windows": 18,
+      "val_windows": 2,
+      "test_windows": 0,
+      "total_windows": 20
+    },
+    {
+      "category": "KERNMNT",
+      "category_idx": 17,
+      "train_windows": 12,
+      "val_windows": 0,
+      "test_windows": 0,
+      "total_windows": 12
+    },
+    {
+      "category": "KERNMNTF",
+      "category_idx": 18,
+      "train_windows": 318,
+      "val_windows": 19,
+      "test_windows": 33,
+      "total_windows": 370
+    },
+    {
+      "category": "KERNNOETH",
+      "category_idx": 19,
+      "train_windows": 3,
+      "val_windows": 3,
+      "test_windows": 2,
+      "total_windows": 8
+    },
+    {
+      "category": "KERNPAN",
+      "category_idx": 20,
+      "train_windows": 5,
+      "val_windows": 5,
+      "test_windows": 2,
+      "total_windows": 12
+    },
+    {
+      "category": "KERNPOW",
+      "category_idx": 21,
+      "train_windows": 11,
+      "val_windows": 3,
+      "test_windows": 0,
+      "total_windows": 14
+    },
+    {
+      "category": "KERNPROG",
+      "category_idx": 22,
+      "train_windows": 1,
+      "val_windows": 4,
+      "test_windows": 0,
+      "total_windows": 5
+    },
+    {
+      "category": "KERNREC",
+      "category_idx": 23,
+      "train_windows": 0,
+      "val_windows": 12,
+      "test_windows": 59,
+      "total_windows": 71
+    },
+    {
+      "category": "KERNRTSA",
+      "category_idx": 24,
+      "train_windows": 0,
+      "val_windows": 1,
+      "test_windows": 1,
+      "total_windows": 2
+    },
+    {
+      "category": "KERNRTSP",
+      "category_idx": 25,
+      "train_windows": 204,
+      "val_windows": 57,
+      "test_windows": 88,
+      "total_windows": 349
+    },
+    {
+      "category": "KERNSERV",
+      "category_idx": 26,
+      "train_windows": 0,
+      "val_windows": 0,
+      "test_windows": 5,
+      "total_windows": 5
+    },
+    {
+      "category": "KERNSOCK",
+      "category_idx": 27,
+      "train_windows": 10,
+      "val_windows": 5,
+      "test_windows": 21,
+      "total_windows": 36
+    },
+    {
+      "category": "KERNSTOR",
+      "category_idx": 28,
+      "train_windows": 742,
+      "val_windows": 0,
+      "test_windows": 3,
+      "total_windows": 745
+    },
+    {
+      "category": "KERNTERM",
+      "category_idx": 29,
+      "train_windows": 214,
+      "val_windows": 23,
+      "test_windows": 59,
+      "total_windows": 296
+    },
+    {
+      "category": "KERNTLBE",
+      "category_idx": 30,
+      "train_windows": 0,
+      "val_windows": 0,
+      "test_windows": 1,
+      "total_windows": 1
+    },
+    {
+      "category": "LINKBLL",
+      "category_idx": 31,
+      "train_windows": 0,
+      "val_windows": 0,
+      "test_windows": 1,
+      "total_windows": 1
+    },
+    {
+      "category": "LINKDISC",
+      "category_idx": 32,
+      "train_windows": 5,
+      "val_windows": 0,
+      "test_windows": 0,
+      "total_windows": 5
+    },
+    {
+      "category": "LINKIAP",
+      "category_idx": 33,
+      "train_windows": 21,
+      "val_windows": 0,
+      "test_windows": 1,
+      "total_windows": 22
+    },
+    {
+      "category": "LINKPAP",
+      "category_idx": 34,
+      "train_windows": 4,
+      "val_windows": 1,
+      "test_windows": 0,
+      "total_windows": 5
+    },
+    {
+      "category": "MASABNORM",
+      "category_idx": 35,
+      "train_windows": 8,
+      "val_windows": 0,
+      "test_windows": 19,
+      "total_windows": 27
+    },
+    {
+      "category": "MASNORM",
+      "category_idx": 36,
+      "train_windows": 7,
+      "val_windows": 1,
+      "test_windows": 0,
+      "total_windows": 8
+    },
+    {
+      "category": "MMCS",
+      "category_idx": 37,
+      "train_windows": 0,
+      "val_windows": 1,
+      "test_windows": 1,
+      "total_windows": 2
+    },
+    {
+      "category": "MONILL",
+      "category_idx": 38,
+      "train_windows": 0,
+      "val_windows": 0,
+      "test_windows": 1,
+      "total_windows": 1
+    },
+    {
+      "category": "MONNULL",
+      "category_idx": 39,
+      "train_windows": 1,
+      "val_windows": 1,
+      "test_windows": 0,
+      "total_windows": 2
+    },
+    {
+      "category": "MONPOW",
+      "category_idx": 40,
+      "train_windows": 2,
+      "val_windows": 1,
+      "test_windows": 6,
+      "total_windows": 9
+    }
+  ],
+  "notes": "The frozen MiniLM vocabulary built over all lines is acceptable because MiniLM is frozen and unsupervised. TrainFitDrainMiner is fitted strictly on the 72% train partition without looking ahead to val or test."
+}

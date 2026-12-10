@@ -1,0 +1,18 @@
+{
+  "created_utc": "2026-12-10T20:03:43Z",
+  "seed": 42,
+  "tier2_source": "reused_verified_checkpoint (tier2_model_c_l3_seed42.pt)",
+  "splits": {
+    "train_windows": 34184,
+    "val_windows": 3432,
+    "test_windows": 9338
+  },
+  "thresholds": {
+    "tier1_max_f1": 0.46177253728294304,
+    "tier1_95_val_recall": 0.0758966634118043,
+    "tier1_98_val_recall": 0.0699077689816022,
+    "tier2_det_tau": 0.7247127294540405,
+    "tier2_d1_tau": 0.3,
+    "tier2_d3_lambda": 0.05
+  }
+}
