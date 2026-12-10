@@ -126,9 +126,52 @@ def inject_apple_css() -> None:
 
         section[data-testid="stSidebar"] [role="radiogroup"] label {
             border-radius: 10px;
-            padding: 0.45rem 0.65rem;
-            transition: background-color 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
+            padding: 0.48rem 0.7rem;
+            white-space: nowrap;
+            transition: background-color 0.16s var(--ease-apple), transform 0.16s var(--ease-apple);
             cursor: pointer;
+        }
+
+        /* Clean wrapped HTML table for research steps & findings (prevents dataframe cell clipping) */
+        .apple-clean-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #FFFFFF;
+            border: 1px solid var(--apple-border);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            margin-bottom: 1.15rem;
+            font-size: 0.87rem;
+        }
+
+        .apple-clean-table th {
+            text-align: left;
+            padding: 0.72rem 1rem;
+            background: #FAFAFC;
+            color: var(--apple-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--apple-border);
+        }
+
+        .apple-clean-table td {
+            padding: 0.78rem 1rem;
+            color: var(--apple-ink);
+            border-bottom: 1px solid #F2F2F7;
+            vertical-align: top;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .apple-clean-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .apple-clean-table tr:hover td {
+            background: #FAFAFC;
         }
 
         section[data-testid="stSidebar"] [role="radiogroup"] label:hover {
@@ -761,6 +804,8 @@ def inject_apple_css() -> None:
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.81rem;
             line-height: 1.48;
+            overflow-wrap: anywhere;
+            word-break: break-word;
             transition: background-color 0.16s ease;
         }
 
@@ -812,6 +857,34 @@ def get_image_b64(path_str: str) -> str:
     if not p.exists():
         return ""
     return base64.b64encode(p.read_bytes()).decode("ascii")
+
+
+def _navigate_to(target_page: str) -> None:
+    """Callback that updates navigation state cleanly before the next rerun."""
+    st.session_state["nav_page"] = target_page
+
+
+def _render_clean_html_table(rows: List[Dict[str, str]]) -> None:
+    """Renders a responsive wrapped HTML table so multi-sentence research cells never truncate."""
+    if not rows:
+        return
+    cols = list(rows[0].keys())
+    th_html = "".join(f"<th>{html.escape(c)}</th>" for c in cols)
+    body_html = ""
+    for row in rows:
+        tds = "".join(
+            f"<td><strong>{html.escape(str(row[c]))}</strong></td>"
+            if idx == 0
+            else f"<td>{html.escape(str(row[c]))}</td>"
+            for idx, c in enumerate(cols)
+        )
+        body_html += f"<tr>{tds}</tr>"
+    st.markdown(
+        _flat_html(
+            f'<table class="apple-clean-table"><thead><tr>{th_html}</tr></thead><tbody>{body_html}</tbody></table>'
+        ),
+        unsafe_allow_html=True,
+    )
 
 
 def _flat_html(markup: str) -> str:
@@ -911,13 +984,21 @@ def render_landing_hero() -> None:
     )
     cta_1, cta_2, _ = st.columns([1.15, 1.25, 2.2])
     with cta_1:
-        if st.button("Explore Benchmarks →", key="landing_eval_btn", width="stretch"):
-            st.session_state["nav_page"] = "Model Evaluation"
-            st.rerun()
+        st.button(
+            "Explore Benchmarks →",
+            key="landing_eval_btn",
+            on_click=_navigate_to,
+            args=("Model Evaluation",),
+            width="stretch",
+        )
     with cta_2:
-        if st.button("Read Research & Paper →", key="landing_res_btn", width="stretch"):
-            st.session_state["nav_page"] = "ORVIX Model Research"
-            st.rerun()
+        st.button(
+            "Read Research & Paper →",
+            key="landing_res_btn",
+            on_click=_navigate_to,
+            args=("ORVIX Model Research",),
+            width="stretch",
+        )
 
     st.markdown(
         _flat_html(
@@ -1031,9 +1112,9 @@ def apply_apple_plotly_layout(fig: go.Figure, title: str = "", height: int = 350
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="-apple-system, BlinkMacSystemFont, Inter, sans-serif", color="#1D1D1F", size=12),
         height=height,
-        margin=dict(l=46, r=18, t=44 if title else 22, b=40),
-        xaxis=dict(showgrid=False, linecolor="#E5E5EA", zeroline=False),
-        yaxis=dict(gridcolor="#F2F2F7", linecolor="#E5E5EA", zeroline=False),
+        margin=dict(l=48, r=22, t=48 if title else 24, b=46),
+        xaxis=dict(showgrid=False, linecolor="#E5E5EA", zeroline=False, automargin=True),
+        yaxis=dict(gridcolor="#F2F2F7", linecolor="#E5E5EA", zeroline=False, automargin=True),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, bgcolor="rgba(0,0,0,0)"),
         hoverlabel=dict(bgcolor="#1D1D1F", bordercolor="#1D1D1F", font=dict(color="#FFFFFF", size=12)),
     )
@@ -1242,7 +1323,8 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
         line_dash="dash",
         line_color="#86868B",
         annotation_text=f"Gate τ₁ = {inf.tier1_threshold:.4f}",
-        annotation_position="top right",
+        annotation_position="top left",
+        annotation_bgcolor="rgba(255,255,255,0.88)",
     )
     apply_apple_plotly_layout(fig, title="Window Anomaly Scores", height=330)
     fig.update_xaxes(title_text="Window Index", dtick=1 if len(win_ids) <= 20 else None)
@@ -1261,14 +1343,20 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
                 "Tier-2 Prob": round(r.tier2_det_prob, 4) if r.tier2_det_prob is not None else None,
                 "Status": "Anomalous" if r.tier2_verified_anomaly else ("Tier-1 Cleared" if not r.tier1_flagged else "Flagged · Normal"),
                 "Onset Pos": r.predicted_onset_pos,
-                "Predicted Earliest Alert": (
-                    (r.predicted_onset_message[:84] + "…")
-                    if r.predicted_onset_message and len(r.predicted_onset_message) > 84
-                    else (r.predicted_onset_message or "—")
-                ),
+                "Predicted Earliest Alert": r.predicted_onset_message or "—",
             }
         )
-    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+    st.dataframe(
+        pd.DataFrame(rows),
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Predicted Earliest Alert": st.column_config.TextColumn(
+                "Predicted Earliest Alert",
+                width="large",
+            ),
+        },
+    )
 
     st.markdown("<div style='height: 0.45rem'></div>", unsafe_allow_html=True)
     c_pick, c_go, c_dl = st.columns([2.4, 1.15, 1.15])
@@ -1288,9 +1376,14 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
         )
         st.session_state["selected_window_idx"] = chosen_win
     with c_go:
-        if st.button("Failure Analysis →", type="primary", width="stretch"):
-            st.session_state["nav_page"] = "Failure Analysis"
-            st.rerun()
+        st.button(
+            "Failure Analysis →",
+            type="primary",
+            width="stretch",
+            key="live_to_failure_btn",
+            on_click=_navigate_to,
+            args=("Failure Analysis",),
+        )
     with c_dl:
         if input_mode == "Sample Log" and raw_bytes is not None:
             st.download_button(
@@ -1407,21 +1500,24 @@ def render_failure_analysis(pipeline: ORVIXPipeline, d1_threshold: float) -> Non
         line_dash="dash",
         line_color="#86868B",
         annotation_text=f"D1 τ = {inf.d1_onset_threshold:.2f}",
+        annotation_position="top left",
+        annotation_bgcolor="rgba(255,255,255,0.88)",
     )
+    onset_text_pos = "top right" if onset_pos < 8 else ("top left" if onset_pos > 91 else "top center")
     fig.add_trace(
         go.Scatter(
             x=[onset_pos],
-            y=[min(1.04, float(line_probs[onset_pos]) + 0.05)],
+            y=[min(1.06, float(line_probs[onset_pos]) + 0.05)],
             mode="markers+text",
             text=[f"Onset · Pos {onset_pos}"],
-            textposition="top center",
+            textposition=onset_text_pos,
             marker=dict(color="#FF3B30", size=10, symbol="circle"),
             showlegend=False,
         )
     )
-    apply_apple_plotly_layout(fig, title=f"Line-Level Alert Scores · Window #{selected_idx}", height=315)
+    apply_apple_plotly_layout(fig, title=f"Line-Level Alert Scores · Window #{selected_idx}", height=325)
     fig.update_xaxes(title_text="Intra-Window Line Position (0–99)")
-    fig.update_yaxes(title_text="Alert Score", range=[0.0, 1.15])
+    fig.update_yaxes(title_text="Alert Score", range=[0.0, 1.22])
     fig.update_layout(showlegend=False)
     st.plotly_chart(fig, width="stretch")
 
@@ -1484,7 +1580,15 @@ def render_failure_analysis(pipeline: ORVIXPipeline, d1_threshold: float) -> Non
             return ["background-color: rgba(255, 149, 0, 0.10);"] * len(row)
         return [""] * len(row)
 
-    st.dataframe(df_lines.style.apply(_row_tint, axis=1), width="stretch", height=420, hide_index=True)
+    st.dataframe(
+        df_lines.style.apply(_row_tint, axis=1),
+        width="stretch",
+        height=420,
+        hide_index=True,
+        column_config={
+            "Log Message": st.column_config.TextColumn("Log Message", width="large"),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1550,19 +1654,33 @@ def render_model_evaluation() -> None:
                 fig_pr.update_yaxes(title_text="Precision", range=[0, 1.03])
                 st.plotly_chart(fig_pr, width="stretch")
 
+        t2_short = [
+            "TF-IDF+LR",
+            "Model C (Seed 42)",
+            "Model C (5-Seed)",
+            "Model C (3-Head)",
+            "DistilBERT",
+            "DeepLog",
+            "LogBERT",
+        ]
         with col_cmp:
             fig_cmp = go.Figure()
-            fig_cmp.add_trace(go.Bar(name="AUPRC", x=df_t2["Model"], y=df_t2["AUPRC_num"], marker=dict(color="#0071E3", cornerradius=5)))
-            fig_cmp.add_trace(go.Bar(name="Unseen AUPRC", x=df_t2["Model"], y=df_t2["Unseen_num"], marker=dict(color="#34C759", cornerradius=5)))
-            apply_apple_plotly_layout(fig_cmp, title="Detection & Drift Generalization (Table II)", height=360)
-            fig_cmp.update_layout(barmode="group", margin=dict(l=46, r=18, t=44, b=95))
-            fig_cmp.update_yaxes(range=[0, 1.05])
+            fig_cmp.add_trace(go.Bar(name="AUPRC", x=t2_short, y=df_t2["AUPRC_num"], marker=dict(color="#0071E3", cornerradius=5)))
+            fig_cmp.add_trace(go.Bar(name="Unseen AUPRC", x=t2_short, y=df_t2["Unseen_num"], marker=dict(color="#34C759", cornerradius=5)))
+            apply_apple_plotly_layout(fig_cmp, title="Detection & Drift Generalization (Table II)", height=365)
+            fig_cmp.update_layout(barmode="group")
+            fig_cmp.update_xaxes(tickangle=-18, automargin=True)
+            fig_cmp.update_yaxes(range=[0, 1.06])
             st.plotly_chart(fig_cmp, width="stretch")
 
         st.dataframe(
             df_t2[["Model", "AUPRC", "AUROC", "FA/day", "Unseen AUPRC", "Notes"]],
             width="stretch",
             hide_index=True,
+            column_config={
+                "Model": st.column_config.TextColumn("Model", width="medium"),
+                "Notes": st.column_config.TextColumn("Notes", width="large"),
+            },
         )
 
     with tab_data:
@@ -1624,16 +1742,33 @@ def render_model_evaluation() -> None:
         df_t3 = bench["table_iii"]
         df_t6 = bench["table_vi"]
         c_l1, c_l2 = st.columns(2)
+        t3_short = [
+            "L0 (MIL)",
+            "L1 (Line BCE)",
+            "L2 (Onset CE)",
+            "L3 (Seed 42)",
+            "L3 (5-Seed)",
+            "Line TF-IDF",
+        ]
         with c_l1:
             fig_loc = go.Figure()
-            fig_loc.add_trace(go.Bar(name="D1 First-Alert HR@1 (%)", x=df_t3["Loss / Baseline"], y=df_t3["D1_num"], marker=dict(color="#34C759", cornerradius=5)))
-            fig_loc.add_trace(go.Bar(name="D0 Argmax HR@1 (%)", x=df_t3["Loss / Baseline"], y=df_t3["D0_num"], marker=dict(color="#0071E3", cornerradius=5)))
-            fig_loc.add_hline(y=57.52, line_dash="dot", line_color="#FF3B30", annotation_text="Index-0 (57.5%)")
-            apply_apple_plotly_layout(fig_loc, title="First-Alert HR@1 by Loss & Decoder (Table III)", height=360)
-            fig_loc.update_layout(barmode="group", margin=dict(l=46, r=18, t=44, b=95))
-            fig_loc.update_yaxes(range=[0, 105])
+            fig_loc.add_trace(go.Bar(name="D1 First-Alert HR@1 (%)", x=t3_short, y=df_t3["D1_num"], marker=dict(color="#34C759", cornerradius=5)))
+            fig_loc.add_trace(go.Bar(name="D0 Argmax HR@1 (%)", x=t3_short, y=df_t3["D0_num"], marker=dict(color="#0071E3", cornerradius=5)))
+            fig_loc.add_hline(
+                y=57.52,
+                line_dash="dot",
+                line_color="#FF3B30",
+                annotation_text="Index-0 (57.5%)",
+                annotation_position="top right",
+                annotation_bgcolor="rgba(255,255,255,0.88)",
+            )
+            apply_apple_plotly_layout(fig_loc, title="First-Alert HR@1 by Loss & Decoder (Table III)", height=365)
+            fig_loc.update_layout(barmode="group")
+            fig_loc.update_xaxes(tickangle=-18, automargin=True)
+            fig_loc.update_yaxes(range=[0, 108])
             st.plotly_chart(fig_loc, width="stretch")
 
+        cas_positions = ["top right", "bottom right", "top left", "top center", "top right", "bottom left"]
         with c_l2:
             fig_cas = go.Figure(
                 go.Scatter(
@@ -1641,20 +1776,23 @@ def render_model_evaluation() -> None:
                     y=df_t6["E2E_D1_num"],
                     mode="markers+lines+text",
                     text=[op.split(":")[1].strip() if ":" in op else op for op in df_t6["Operating Point"]],
-                    textposition="top center",
+                    textposition=cas_positions[: len(df_t6)],
                     marker=dict(size=10, color="#0071E3", line=dict(width=1.5, color="#FFFFFF")),
                     line=dict(color="#0071E3", width=2.2),
                 )
             )
-            apply_apple_plotly_layout(fig_cas, title="Two-Tier Cascade Tradeoff (Table VI)", height=360)
-            fig_cas.update_xaxes(title_text="Windows Promoted to Tier-2 (%)")
-            fig_cas.update_yaxes(title_text="End-to-End D1 HR@1 (%)", range=[72, 99])
+            apply_apple_plotly_layout(fig_cas, title="Two-Tier Cascade Tradeoff (Table VI)", height=365)
+            fig_cas.update_xaxes(title_text="Windows Promoted to Tier-2 (%)", range=[-2, 114])
+            fig_cas.update_yaxes(title_text="End-to-End D1 HR@1 (%)", range=[72, 100])
             st.plotly_chart(fig_cas, width="stretch")
 
         st.dataframe(
             df_t6[["Operating Point", "Pass-Through (%)", "T1 Recall (%)", "T2-Ver. FA/day", "E2E D1 HR@1"]],
             width="stretch",
             hide_index=True,
+            column_config={
+                "Operating Point": st.column_config.TextColumn("Operating Point", width="large"),
+            },
         )
 
     verified_report = CHECKPOINTS_DIR / "verified_evaluation_report.json"
@@ -1692,43 +1830,43 @@ def render_model_research() -> None:
 
         st.markdown("<div style='height: 0.9rem'></div>", unsafe_allow_html=True)
         st.markdown("#### Four Anti-Leakage Preprocessing Steps")
-        steps_df = pd.DataFrame(
-            [
-                {
-                    "Step": "1. Time-Based Splitting",
-                    "Protocol": "Chronological split into Train (34,184 windows · 108.85d), Val (3,432 · 44.17d), Test (9,338 · 61.41d)",
-                    "Leakage Prevented": "Eliminates future crash vocabulary leakage; isolates 525 boundary windows (300s gap).",
-                },
-                {
-                    "Step": "2. Drift-Driven Mining",
-                    "Protocol": "Drain3 template miner fitted strictly on Train split (295 unique templates)",
-                    "Leakage Prevented": "Preserves natural operational drift (46.29% OOV tokens in test stream).",
-                },
-                {
-                    "Step": "3. Field Exclusion & Masking",
-                    "Protocol": "Exclude Field [0] alert tag & Fields [2]–[8] headers; mask Fields [9+] into <HEX>, <NUM>, <PATH>, <NODE>, <IP>, <CORE>",
-                    "Leakage Prevented": "Prevents memorizing severity header FATAL (99.98% of alerts vs 11.52% of normal lines).",
-                },
-                {
-                    "Step": "4. Honest FA/Day Span",
-                    "Protocol": "Normalize test false alarms strictly by the 61.41-day test span",
-                    "Leakage Prevented": "Avoids ~3.5× false-alarm understatement from dividing by full 214.43-day corpus.",
-                },
-            ]
-        )
-        st.dataframe(steps_df, width="stretch", hide_index=True)
+        steps_rows = [
+            {
+                "Step": "1. Time-Based Splitting",
+                "Protocol": "Chronological split into Train (34,184 windows · 108.85d), Val (3,432 · 44.17d), Test (9,338 · 61.41d)",
+                "Leakage Prevented": "Eliminates future crash vocabulary leakage; isolates 525 boundary windows (300s gap).",
+            },
+            {
+                "Step": "2. Drift-Driven Mining",
+                "Protocol": "Drain3 template miner fitted strictly on Train split (295 unique templates)",
+                "Leakage Prevented": "Preserves natural operational drift (46.29% OOV tokens in test stream).",
+            },
+            {
+                "Step": "3. Field Exclusion & Masking",
+                "Protocol": "Exclude Field [0] alert tag & Fields [2]–[8] headers; mask Fields [9+] into <HEX>, <NUM>, <PATH>, <NODE>, <IP>, <CORE>",
+                "Leakage Prevented": "Prevents memorizing severity header FATAL (99.98% of alerts vs 11.52% of normal lines).",
+            },
+            {
+                "Step": "4. Honest FA/Day Span",
+                "Protocol": "Normalize test false alarms strictly by the 61.41-day test span",
+                "Leakage Prevented": "Avoids ~3.5× false-alarm understatement from dividing by full 214.43-day corpus.",
+            },
+        ]
+        _render_clean_html_table(steps_rows)
 
         st.markdown("#### Target Variables & Operational Proxy Audit")
         st.markdown(
-            """
-            <div class="apple-card">
-                <div style="font-size:0.9rem; line-height:1.65;">
-                    <strong>Window Label (y ∈ {0, 1}):</strong> 1 if window contains at least one alert line, else 0.<br/>
-                    <strong>Onset Position (k* ∈ {0, …, 99}):</strong> Index of the earliest alert line when y = 1. Because BGL has no causal dependency graph, <code>k*</code> serves as an operational proxy for failure initiation rather than causal root-cause proof.<br/>
-                    <strong>40-Burst Stratified Audit (10–352 alerts, 11 subsystems):</strong> 38/40 (95.0%) earliest alerts matched initiating hardware/kernel/runtime fault triggers (e.g., <code>KERNSTOR</code>, <code>KERNREC</code>, <code>KERNRTSP</code>, <code>KERNTERM</code>, <code>KERNPOW</code>); 2/40 (5.0%) were low-severity hardware precursors one line prior.
+            _flat_html(
+                """
+                <div class="apple-card">
+                    <div style="font-size:0.9rem; line-height:1.65;">
+                        <strong>Window Label (y ∈ {0, 1}):</strong> 1 if window contains at least one alert line, else 0.<br/>
+                        <strong>Onset Position (k* ∈ {0, …, 99}):</strong> Index of the earliest alert line when y = 1. Because BGL has no causal dependency graph, <code>k*</code> serves as an operational proxy for failure initiation rather than causal root-cause proof.<br/>
+                        <strong>40-Burst Stratified Audit (10–352 alerts, 11 subsystems):</strong> 38/40 (95.0%) earliest alerts matched initiating hardware/kernel/runtime fault triggers (e.g., <code>KERNSTOR</code>, <code>KERNREC</code>, <code>KERNRTSP</code>, <code>KERNTERM</code>, <code>KERNPOW</code>); 2/40 (5.0%) were low-severity hardware precursors one line prior.
+                    </div>
                 </div>
-            </div>
-            """,
+                """
+            ),
             unsafe_allow_html=True,
         )
 
@@ -1736,101 +1874,103 @@ def render_model_research() -> None:
         m_left, m_right = st.columns(2)
         with m_left:
             st.markdown(
-                """
-                <div class="apple-card">
-                    <div class="apple-kpi-label">TIER 1 · LIGHTWEIGHT SCREENER</div>
-                    <div style="font-size:1.15rem; font-weight:600; margin-bottom:0.5rem;">Word TF-IDF + Logistic Regression</div>
-                    <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.65;">
-                        <li><strong>Input:</strong> Space-joined masked payloads across 100-line window</li>
-                        <li><strong>Vectorizer:</strong> Sublinear word TF-IDF, n-grams (1, 2), vocab 10,000</li>
-                        <li><strong>Classifier:</strong> L2 Logistic Regression (C = 1.0, lbfgs)</li>
-                        <li><strong>Compute:</strong> CPU-only, 0.841 ms/window, 0 MB GPU VRAM</li>
-                        <li><strong>Gate:</strong> Validation-calibrated 98%-recall threshold (τ₁ = 0.0699) skips 58.39% of traffic</li>
-                    </ul>
-                </div>
-                """,
+                _flat_html(
+                    """
+                    <div class="apple-card">
+                        <div class="apple-kpi-label">TIER 1 · LIGHTWEIGHT SCREENER</div>
+                        <div style="font-size:1.15rem; font-weight:600; margin-bottom:0.5rem;">Word TF-IDF + Logistic Regression</div>
+                        <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.65;">
+                            <li><strong>Input:</strong> Space-joined masked payloads across 100-line window</li>
+                            <li><strong>Vectorizer:</strong> Sublinear word TF-IDF, n-grams (1, 2), vocab 10,000</li>
+                            <li><strong>Classifier:</strong> L2 Logistic Regression (C = 1.0, lbfgs)</li>
+                            <li><strong>Compute:</strong> CPU-only, 0.841 ms/window, 0 MB GPU VRAM</li>
+                            <li><strong>Gate:</strong> Validation-calibrated 98%-recall threshold (τ₁ = 0.0699) skips 58.39% of traffic</li>
+                        </ul>
+                    </div>
+                    """
+                ),
                 unsafe_allow_html=True,
             )
         with m_right:
             st.markdown(
-                """
-                <div class="apple-card">
-                    <div class="apple-kpi-label">TIER 2 · SEMANTIC LOCALIZER</div>
-                    <div style="font-size:1.15rem; font-weight:600; margin-bottom:0.5rem;">Model C (L3 Dual-Head Transformer)</div>
-                    <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.65;">
-                        <li><strong>Embeddings:</strong> Frozen <code>all-MiniLM-L6-v2</code> (unnormalized mean pool, max_len=128, 384-D)</li>
-                        <li><strong>Temporal Feature:</strong> δᵢ = log(1 + max(0, Δtᵢ)) concatenated → 385-D → 384-D</li>
-                        <li><strong>Backbone:</strong> 3-layer Pre-LN Transformer (6 heads, FFN 1024, GELU, dropout 0.1, 4.43M params)</li>
-                        <li><strong>Window Head:</strong> Softmax attention pooling + MLP (384 → 128 → 1)</li>
-                        <li><strong>Onset Head:</strong> Element-wise MLP (384 → 128 → 1) scoring all 100 lines</li>
-                    </ul>
-                </div>
-                """,
+                _flat_html(
+                    """
+                    <div class="apple-card">
+                        <div class="apple-kpi-label">TIER 2 · SEMANTIC LOCALIZER</div>
+                        <div style="font-size:1.15rem; font-weight:600; margin-bottom:0.5rem;">Model C (L3 Dual-Head Transformer)</div>
+                        <ul style="margin:0; padding-left:1.15rem; font-size:0.88rem; color:#3A3A3C; line-height:1.65;">
+                            <li><strong>Embeddings:</strong> Frozen <code>all-MiniLM-L6-v2</code> (unnormalized mean pool, max_len=128, 384-D)</li>
+                            <li><strong>Temporal Feature:</strong> δᵢ = log(1 + max(0, Δtᵢ)) concatenated → 385-D → 384-D</li>
+                            <li><strong>Backbone:</strong> 3-layer Pre-LN Transformer (6 heads, FFN 1024, GELU, dropout 0.1, 4.43M params)</li>
+                            <li><strong>Window Head:</strong> Softmax attention pooling + MLP (384 → 128 → 1)</li>
+                            <li><strong>Onset Head:</strong> Element-wise MLP (384 → 128 → 1) scoring all 100 lines</li>
+                        </ul>
+                    </div>
+                    """
+                ),
                 unsafe_allow_html=True,
             )
 
         st.markdown("<div style='height: 0.9rem'></div>", unsafe_allow_html=True)
         st.markdown("#### L3 Joint Multi-Task Loss & Onset Decoders")
         st.latex(r"\mathcal{L}_3 = \mathcal{L}_{\mathrm{det}} + 1.0\,\mathcal{L}_{\mathrm{line\_bce}} + 2.0\,\mathcal{L}_{\mathrm{onset\_ce}}, \qquad \mathcal{L}_{\mathrm{onset\_ce}} = -\log \frac{\exp(z_{k^*})}{\sum_{j=0}^{W-1} \exp(z_j)}")
-        dec_df = pd.DataFrame(
-            [
-                {"Decoder": "D1 · First Threshold (Winner)", "Rule": "Earliest line i where σ(zᵢ) ≥ τ_val (fallback to D0)", "5-Seed First-Alert HR@1": "94.76% ± 1.64%"},
-                {"Decoder": "D3 · Position Penalty", "Rule": "argmax_i (scoreᵢ − γ · i/W)", "5-Seed First-Alert HR@1": "94.36% ± 2.20%"},
-                {"Decoder": "D0 · Honest Argmax", "Rule": "Highest logit zᵢ with 100-permutation tie breaking", "5-Seed First-Alert HR@1": "90.91% ± 1.69%"},
-                {"Decoder": "D2 · Score Jump", "Rule": "Line with maximum positive inflection over previous line", "5-Seed First-Alert HR@1": "86.46% ± 4.54%"},
-            ]
-        )
-        st.dataframe(dec_df, width="stretch", hide_index=True)
+        dec_rows = [
+            {"Decoder": "D1 · First Threshold (Winner)", "Rule": "Earliest line i where σ(zᵢ) ≥ τ_val (fallback to D0)", "5-Seed First-Alert HR@1": "94.76% ± 1.64%"},
+            {"Decoder": "D3 · Position Penalty", "Rule": "argmax_i (scoreᵢ − γ · i/W)", "5-Seed First-Alert HR@1": "94.36% ± 2.20%"},
+            {"Decoder": "D0 · Honest Argmax", "Rule": "Highest logit zᵢ with 100-permutation tie breaking", "5-Seed First-Alert HR@1": "90.91% ± 1.69%"},
+            {"Decoder": "D2 · Score Jump", "Rule": "Line with maximum positive inflection over previous line", "5-Seed First-Alert HR@1": "86.46% ± 4.54%"},
+        ]
+        _render_clean_html_table(dec_rows)
 
     with tab_res:
         st.markdown("#### Core Research Findings (9,338 Test Windows · 805 Anomalous)")
-        findings_df = pd.DataFrame(
-            [
-                {
-                    "Study Axis": "Window Detection Equivalence",
-                    "Key Result": "Word TF-IDF + LR (0.9133 AUPRC, 0.11 FA/day) statistically ties Model C (0.9305 ± 0.0170 definitive; p = 0.656) while running on CPU in 0.841 ms.",
-                },
-                {
-                    "Study Axis": "Template-ID SSL Collapse",
-                    "Key Result": "DeepLog (0.2954 AUPRC, 65.30 FA/day) and LogBERT (0.1420 AUPRC, 58.62 FA/day) collapse under vocabulary drift & class imbalance.",
-                },
-                {
-                    "Study Axis": "Multi-Category Cascades (N=117)",
-                    "Key Result": "Model C (L3) achieves 93.85% ± 1.95% D1 HR@1 on multi-category windows (vs 34.19% Pos-0 baseline; 92.55% when onset ≠ majority category).",
-                },
-                {
-                    "Study Axis": "Calibration & Imbalance (60 Runs)",
-                    "Key Result": "Natural unweighted training preserves calibration (Model C ECE 0.0094 legacy / 0.0140 dual-head); focal loss & weighting degrade ECE without improving Model C AUPRC (p > 0.05).",
-                },
-                {
-                    "Study Axis": "2×2 Representation × Objective",
-                    "Key Result": "Dense MiniLM + supervised objective yields +0.3950 AUPRC interaction lift (p < 0.001) over discrete templates and unsupervised reconstruction.",
-                },
-                {
-                    "Study Axis": "Architecture & Encoder Ablations",
-                    "Key Result": "all-MiniLM-L6-v2 balances encoding speed (10.12 ms/win) and accuracy (0.9474 AUPRC Seed 42); 3-layer Transformer beats 1-layer onset HR@1 (93.91% vs 88.57%).",
-                },
-            ]
-        )
-        st.dataframe(findings_df, width="stretch", hide_index=True)
+        findings_rows = [
+            {
+                "Study Axis": "Window Detection Equivalence",
+                "Key Result": "Word TF-IDF + LR (0.9133 AUPRC, 0.11 FA/day) statistically ties Model C (0.9305 ± 0.0170 definitive; p = 0.656) while running on CPU in 0.841 ms.",
+            },
+            {
+                "Study Axis": "Template-ID SSL Collapse",
+                "Key Result": "DeepLog (0.2954 AUPRC, 65.30 FA/day) and LogBERT (0.1420 AUPRC, 58.62 FA/day) collapse under vocabulary drift & class imbalance.",
+            },
+            {
+                "Study Axis": "Multi-Category Cascades (N=117)",
+                "Key Result": "Model C (L3) achieves 93.85% ± 1.95% D1 HR@1 on multi-category windows (vs 34.19% Pos-0 baseline; 92.55% when onset ≠ majority category).",
+            },
+            {
+                "Study Axis": "Calibration & Imbalance (60 Runs)",
+                "Key Result": "Natural unweighted training preserves calibration (Model C ECE 0.0094 legacy / 0.0140 dual-head); focal loss & weighting degrade ECE without improving Model C AUPRC (p > 0.05).",
+            },
+            {
+                "Study Axis": "2×2 Representation × Objective",
+                "Key Result": "Dense MiniLM + supervised objective yields +0.3950 AUPRC interaction lift (p < 0.001) over discrete templates and unsupervised reconstruction.",
+            },
+            {
+                "Study Axis": "Architecture & Encoder Ablations",
+                "Key Result": "all-MiniLM-L6-v2 balances encoding speed (10.12 ms/win) and accuracy (0.9474 AUPRC Seed 42); 3-layer Transformer beats 1-layer onset HR@1 (93.91% vs 88.57%).",
+            },
+        ]
+        _render_clean_html_table(findings_rows)
 
     with tab_paper:
         st.markdown(
-            """
-            <div class="apple-card">
-                <div class="apple-kpi-label">CONFERENCE PAPER · IEEE DOUBLE-COLUMN</div>
-                <div style="font-size:1.2rem; font-weight:600; color:#1D1D1F; margin-bottom:0.35rem;">
-                    ORVIX: A Two-Tier Framework for Log Anomaly Detection and Root Cause Localization
+            _flat_html(
+                """
+                <div class="apple-card">
+                    <div class="apple-kpi-label">CONFERENCE PAPER · IEEE DOUBLE-COLUMN</div>
+                    <div style="font-size:1.2rem; font-weight:600; color:#1D1D1F; margin-bottom:0.35rem;">
+                        ORVIX: A Two-Tier Framework for Log Anomaly Detection and Root Cause Localization
+                    </div>
+                    <div style="font-size:0.86rem; color:#6E6E73; margin-bottom:0.8rem;">
+                        Anjali Gurjar, Archie Jindal, Amit Kumar, Avinash Sharma, Akshat Saxena, Anuraag Raj Narayan<br/>
+                        Department of Computer Science and Engineering (AIML), KIET Deemed to be University, Uttar Pradesh, India
+                    </div>
+                    <div style="font-size:0.9rem; color:#1D1D1F; line-height:1.58;">
+                        <strong>Abstract:</strong> Logs contain vital signals about system failures, yet scale and cascade noise make pinpointing the initiating failure line difficult. ORVIX pairs a lightweight CPU Tier-1 TF-IDF + Logistic Regression screener with a Tier-2 semantic Transformer (Model C) combining frozen all-MiniLM-L6-v2 embeddings, log inter-arrival timing, and joint L3 supervision over window detection, line classification, and onset localization on the IBM BlueGene/L corpus.
+                    </div>
                 </div>
-                <div style="font-size:0.86rem; color:#6E6E73; margin-bottom:0.8rem;">
-                    Anjali Gurjar, Archie Jindal, Amit Kumar, Avinash Sharma, Akshat Saxena, Anuraag Raj Narayan<br/>
-                    Department of Computer Science and Engineering (AIML), KIET Deemed to be University, Uttar Pradesh, India
-                </div>
-                <div style="font-size:0.9rem; color:#1D1D1F; line-height:1.58;">
-                    <strong>Abstract:</strong> Logs contain vital signals about system failures, yet scale and cascade noise make pinpointing the initiating failure line difficult. ORVIX pairs a lightweight CPU Tier-1 TF-IDF + Logistic Regression screener with a Tier-2 semantic Transformer (Model C) combining frozen all-MiniLM-L6-v2 embeddings, log inter-arrival timing, and joint L3 supervision over window detection, line classification, and onset localization on the IBM BlueGene/L corpus.
-                </div>
-            </div>
-            """,
+                """
+            ),
             unsafe_allow_html=True,
         )
         st.markdown("<div style='height: 0.75rem'></div>", unsafe_allow_html=True)
@@ -1877,13 +2017,10 @@ def main() -> None:
         st.markdown("---")
 
         nav_options = ["Live Detection", "Failure Analysis", "Model Evaluation", "ORVIX Model Research"]
-        cur_nav = st.session_state["nav_page"]
-        idx = nav_options.index(cur_nav) if cur_nav in nav_options else 0
-        page = st.radio("Navigation", nav_options, index=idx, label_visibility="collapsed")
-        st.session_state["nav_page"] = page
+        page = st.radio("Navigation", nav_options, key="nav_page", label_visibility="collapsed")
 
         st.markdown("---")
-        preset = st.selectbox("Tier-1 Sensitivity", list(SENSITIVITY_PRESETS.keys()), index=0)
+        preset = st.selectbox("Tier-1 Sensitivity", list(SENSITIVITY_PRESETS.keys()), key="sensitivity_preset")
         preset_key = SENSITIVITY_PRESETS[preset]
         tier1_threshold = float(pipeline.calibration.get(preset_key, 0.0699))
         d1_threshold = float(pipeline.calibration.get("tier2_d1_tau", 0.30))
