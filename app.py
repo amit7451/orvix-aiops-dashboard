@@ -141,7 +141,68 @@ def inject_apple_css() -> None:
             font-weight: 600;
         }
 
-        /* Glass Hero Header */
+        /* Fixed / Sticky Bold Project Header */
+        header[data-testid="stHeader"] {
+            background: rgba(245, 245, 247, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .apple-fixed-header {
+            position: sticky;
+            top: 2.9rem;
+            z-index: 90;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.96);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.045);
+            border-radius: 18px;
+            padding: 1.05rem 1.45rem;
+            margin-bottom: 1.4rem;
+            animation: appleFadeUp 0.34s var(--ease-apple) both;
+        }
+
+        .apple-brand-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .apple-brand-name {
+            font-size: 2.05rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+            color: var(--apple-ink);
+            margin: 0;
+        }
+
+        .apple-brand-accent {
+            color: var(--apple-blue);
+        }
+
+        .apple-brand-tagline {
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: var(--apple-muted);
+            letter-spacing: -0.01em;
+            margin: 0;
+        }
+
+        .apple-header-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Section Sub-Hero Header (Secondary Pages) */
         .apple-hero {
             display: flex;
             flex-wrap: wrap;
@@ -152,10 +213,10 @@ def inject_apple_css() -> None:
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035), 0 0 0 1px rgba(0, 0, 0, 0.04);
-            border-radius: 18px;
-            padding: 1.2rem 1.45rem;
-            margin-bottom: 1.35rem;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.03), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            border-radius: 16px;
+            padding: 1rem 1.35rem;
+            margin-bottom: 1.25rem;
             animation: appleFadeUp 0.36s var(--ease-apple) both;
         }
 
@@ -165,23 +226,111 @@ def inject_apple_css() -> None:
             letter-spacing: 0.08em;
             text-transform: uppercase;
             color: var(--apple-blue);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.2rem;
         }
 
         .apple-page-title {
-            font-size: 1.78rem;
+            font-size: 1.5rem;
             font-weight: 650;
             letter-spacing: -0.025em;
             color: var(--apple-ink);
-            margin: 0 0 0.22rem 0;
+            margin: 0 0 0.18rem 0;
             line-height: 1.15;
         }
 
         .apple-page-sub {
-            font-size: 0.92rem;
+            font-size: 0.90rem;
             color: var(--apple-muted);
             margin: 0;
             line-height: 1.45;
+        }
+
+        /* Team Footer */
+        .apple-footer {
+            margin-top: 2.5rem;
+            background: var(--apple-surface);
+            border: 1px solid var(--apple-border);
+            border-radius: 18px;
+            padding: 1.35rem 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
+        }
+
+        .apple-footer-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding-bottom: 0.9rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #F2F2F7;
+        }
+
+        .apple-footer-brand {
+            font-size: 1.02rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--apple-ink);
+        }
+
+        .apple-footer-dept {
+            font-size: 0.80rem;
+            color: var(--apple-muted);
+        }
+
+        .apple-team-section-label {
+            font-size: 0.72rem;
+            font-weight: 650;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--apple-subtle);
+            margin-bottom: 0.5rem;
+        }
+
+        .apple-team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 0.65rem;
+        }
+
+        .apple-member-card {
+            background: #FAFAFC;
+            border: 1px solid var(--apple-border);
+            border-radius: 12px;
+            padding: 0.72rem 0.9rem;
+            transition: transform 0.18s var(--ease-apple), border-color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .apple-member-card:hover {
+            transform: translateY(-1px);
+            border-color: var(--apple-border-hover);
+            background: #FFFFFF;
+        }
+
+        .apple-member-mentor {
+            background: rgba(0, 113, 227, 0.05);
+            border-color: rgba(0, 113, 227, 0.24);
+            margin-bottom: 0.9rem;
+            display: inline-flex;
+            flex-direction: column;
+            min-width: 260px;
+        }
+
+        .apple-member-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--apple-ink);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+        }
+
+        .apple-member-email {
+            font-size: 0.75rem;
+            color: var(--apple-muted);
+            margin-top: 0.18rem;
+            word-break: break-all;
         }
 
         /* Elevated KPI & Content Cards */
@@ -477,6 +626,76 @@ def inject_apple_css() -> None:
     )
 
 
+def render_fixed_header(pipeline: ORVIXPipeline, active_page: str) -> None:
+    status_badge = (
+        f'<span class="apple-pill apple-pill-ok"><span class="apple-dot"></span>Two-Tier Ready · {pipeline.status.device.upper()}</span>'
+        if pipeline.status.all_ready
+        else '<span class="apple-pill apple-pill-warn">Checkpoints Required</span>'
+    )
+    page_badge = f'<span class="apple-pill apple-pill-blue">{html.escape(active_page)}</span>'
+    st.markdown(
+        f"""
+        <div class="apple-fixed-header">
+            <div class="apple-brand-wrap">
+                <div class="apple-brand-name">ORVIX<span class="apple-brand-accent">.</span></div>
+                <p class="apple-brand-tagline">Two-Tier Log Anomaly &amp; Onset Localization</p>
+            </div>
+            <div class="apple-header-right">
+                {page_badge}
+                {status_badge}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_footer() -> None:
+    authors = [
+        ("Anjali Gurjar", "gurjaranjali677@gmail.com"),
+        ("Archie Jindal", "archiejindal06@gmail.com"),
+        ("Amit Kumar", "amitkumarstm1507@gmail.com"),
+        ("Avinash Sharma", "avinashsh.006@gmail.com"),
+        ("Akshat Saxena", "akshatsaxena728@gmail.com"),
+    ]
+    author_cards = "".join(
+        f"""
+        <div class="apple-member-card">
+            <div class="apple-member-name">
+                <span>{name}</span>
+                <span class="apple-pill">Author</span>
+            </div>
+            <div class="apple-member-email">{email}</div>
+        </div>
+        """
+        for name, email in authors
+    )
+
+    st.markdown(
+        f"""
+        <footer class="apple-footer">
+            <div class="apple-footer-top">
+                <div class="apple-footer-brand">ORVIX · Two-Tier Log Anomaly &amp; Onset Localization</div>
+                <div class="apple-footer-dept">Department of Computer Science and Engineering (AIML) · KIET Deemed to be University, Uttar Pradesh, India</div>
+            </div>
+            <div class="apple-team-section-label">Project Mentor</div>
+            <div class="apple-member-card apple-member-mentor">
+                <div class="apple-member-name">
+                    <span>Anuraag Raj Narayan</span>
+                    <span class="apple-pill apple-pill-blue">Mentor</span>
+                </div>
+                <div class="apple-member-email">anurag.narayan@kiet.edu</div>
+            </div>
+            <div class="apple-team-section-label">Research Authors</div>
+            <div class="apple-team-grid">
+                {author_cards}
+            </div>
+        </footer>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def render_hero(eyebrow: str, title: str, subtitle: str, badge_html: str = "") -> None:
     right_html = f"<div>{badge_html}</div>" if badge_html else ""
     st.markdown(
@@ -577,18 +796,6 @@ def run_analysis(
 # Page 1: Live Detection
 # ---------------------------------------------------------------------------
 def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_threshold: float) -> None:
-    badge = (
-        f'<span class="apple-pill apple-pill-ok"><span class="apple-dot"></span>Two-Tier Ready · {pipeline.status.device.upper()}</span>'
-        if pipeline.status.all_ready
-        else '<span class="apple-pill apple-pill-warn">Checkpoints Required</span>'
-    )
-    render_hero(
-        eyebrow="ORVIX · LIVE STREAM",
-        title="Live Detection",
-        subtitle="Screen 100-line BGL log windows with Tier-1 TF-IDF and verify failure onset with Tier-2 Model C.",
-        badge_html=badge,
-    )
-
     if not pipeline.status.tier1_ready:
         st.error("Checkpoints are missing. Run `python train_models.py` locally and refresh.")
         return
@@ -1397,6 +1604,8 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
 
+    render_fixed_header(pipeline, active_page=page)
+
     if page == "Live Detection":
         render_live_detection(pipeline, tier1_threshold=tier1_threshold, d1_threshold=d1_threshold)
     elif page == "Failure Analysis":
@@ -1405,6 +1614,8 @@ def main() -> None:
         render_model_evaluation()
     else:
         render_model_research()
+
+    render_footer()
 
 
 if __name__ == "__main__":
