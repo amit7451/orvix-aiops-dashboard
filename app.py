@@ -39,6 +39,8 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+GITHUB_REPO_URL = "https://github.com/amit7451/orvix-aiops-dashboard"
+
 SENSITIVITY_PRESETS: Dict[str, str] = {
     "Balanced · 98% Recall (Default)": "tier1_98_val_recall",
     "Standard · 95% Recall": "tier1_95_val_recall",
@@ -105,7 +107,7 @@ def inject_apple_css() -> None:
         }
 
         .block-container {
-            padding-top: 4.35rem;
+            padding-top: 1.35rem;
             padding-bottom: 3rem;
             max-width: 1240px;
         }
@@ -144,31 +146,79 @@ def inject_apple_css() -> None:
             font-weight: 600;
         }
 
-        /* Fixed / Sticky Bold Project Header */
+        /* Hide unintended Streamlit toolbar clutter while keeping sidebar toggle clickable */
         header[data-testid="stHeader"] {
-            background: rgba(245, 245, 247, 0.72);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+            pointer-events: none;
+        }
+
+        header[data-testid="stHeader"] button {
+            pointer-events: auto;
+        }
+
+        [data-testid="stToolbarActions"],
+        [data-testid="stMainMenu"],
+        [data-testid="stDeployButton"],
+        [data-testid="stAppDeployButton"],
+        [data-testid="stStatusWidget"],
+        [data-testid="stDecoration"],
+        #MainMenu {
+            display: none !important;
         }
 
         .apple-fixed-header {
             position: sticky;
-            top: 3.75rem;
+            top: 0.75rem;
             z-index: 95;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 0.85rem;
-            background: rgba(255, 255, 255, 0.90);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.96);
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.055), 0 0 0 1px rgba(0, 0, 0, 0.045);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(229, 229, 234, 0.95);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.055), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
             border-radius: 16px;
             padding: 0.72rem 1.25rem;
             margin-bottom: 1.25rem;
             animation: appleFadeUp 0.34s var(--ease-apple) both;
+        }
+
+        .apple-gh-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            padding: 0.32rem 0.78rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none !important;
+            color: #1D1D1F !important;
+            background: #FFFFFF;
+            border: 1px solid var(--apple-border-hover);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            transition: transform 0.18s var(--ease-apple), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .apple-gh-btn svg {
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .apple-gh-btn:hover {
+            background: #1D1D1F;
+            color: #FFFFFF !important;
+            border-color: #1D1D1F;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
         }
 
         .apple-brand-wrap {
@@ -782,6 +832,20 @@ def render_fixed_header(pipeline: ORVIXPipeline, active_page: str) -> None:
         else '<span class="apple-pill apple-pill-warn">Checkpoints Required</span>'
     )
     page_badge = f'<span class="apple-pill apple-pill-blue">{html.escape(active_page)}</span>'
+    github_svg = (
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'
+        '<path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 '
+        '0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 '
+        '1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 '
+        '0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 '
+        '3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.26 5.68.41.36.78 '
+        '1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>'
+        "</svg>"
+    )
+    github_link = (
+        f'<a class="apple-gh-btn" href="{GITHUB_REPO_URL}" target="_blank" '
+        f'rel="noopener noreferrer" aria-label="View ORVIX on GitHub">{github_svg}<span>GitHub</span></a>'
+    )
     st.markdown(
         _flat_html(
             f"""
@@ -796,6 +860,7 @@ def render_fixed_header(pipeline: ORVIXPipeline, active_page: str) -> None:
                 <div class="apple-header-right">
                     {page_badge}
                     {status_badge}
+                    {github_link}
                 </div>
             </div>
             """

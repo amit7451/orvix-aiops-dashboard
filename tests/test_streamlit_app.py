@@ -15,7 +15,12 @@ def test_streamlit_dashboard_pages_render_without_exceptions():
     at.run()
     assert not at.exception
 
-    # Verify footer has no broken CommonMark <pre>/<code> blocks
+    # Verify fixed header includes GitHub link + SVG icon and footer has no broken HTML blocks
+    header_md = [m.value for m in at.markdown if '<div class="apple-fixed-header">' in m.value]
+    assert len(header_md) == 1
+    assert "https://github.com/amit7451/orvix-aiops-dashboard" in header_md[0]
+    assert "<svg" in header_md[0]
+
     footer_md = [m.value for m in at.markdown if '<footer class="apple-footer">' in m.value]
     assert len(footer_md) == 1
     assert "\n" not in footer_md[0]
