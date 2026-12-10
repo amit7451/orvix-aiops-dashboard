@@ -6,6 +6,7 @@ Run with:
     streamlit run app.py
 """
 
+import base64
 from datetime import datetime, timezone
 import html
 import json
@@ -23,6 +24,8 @@ from orvix.config import (
     CHECKPOINTS_DIR,
     DEFAULT_SAMPLE_LOG,
     DEMO_SHORT_LOG,
+    ICON_PATH,
+    LOGO_PATH,
     NORMAL_SAMPLE_LOG,
     PAPER_PDF_PATH,
 )
@@ -31,7 +34,7 @@ from orvix.preprocessing import LogWindow, ParseSummary, parse_bgl_stream
 
 st.set_page_config(
     page_title="ORVIX · Log Anomaly & Onset Localization",
-    page_icon="🛡️",
+    page_icon=str(ICON_PATH) if ICON_PATH.exists() else "🛡️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -102,7 +105,7 @@ def inject_apple_css() -> None:
         }
 
         .block-container {
-            padding-top: 1.75rem;
+            padding-top: 4.35rem;
             padding-bottom: 3rem;
             max-width: 1240px;
         }
@@ -150,34 +153,49 @@ def inject_apple_css() -> None:
 
         .apple-fixed-header {
             position: sticky;
-            top: 2.9rem;
-            z-index: 90;
+            top: 3.75rem;
+            z-index: 95;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
-            background: rgba(255, 255, 255, 0.88);
+            gap: 0.85rem;
+            background: rgba(255, 255, 255, 0.90);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.96);
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.045);
-            border-radius: 18px;
-            padding: 1.05rem 1.45rem;
-            margin-bottom: 1.4rem;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.055), 0 0 0 1px rgba(0, 0, 0, 0.045);
+            border-radius: 16px;
+            padding: 0.72rem 1.25rem;
+            margin-bottom: 1.25rem;
             animation: appleFadeUp 0.34s var(--ease-apple) both;
         }
 
         .apple-brand-wrap {
             display: flex;
-            flex-direction: column;
-            gap: 0.15rem;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .apple-nav-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .apple-brand-text {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.6rem;
         }
 
         .apple-brand-name {
-            font-size: 2.05rem;
+            font-size: 1.38rem;
             font-weight: 800;
-            letter-spacing: -0.04em;
+            letter-spacing: -0.035em;
             line-height: 1.05;
             color: var(--apple-ink);
             margin: 0;
@@ -188,7 +206,7 @@ def inject_apple_css() -> None:
         }
 
         .apple-brand-tagline {
-            font-size: 0.94rem;
+            font-size: 0.86rem;
             font-weight: 500;
             color: var(--apple-muted);
             letter-spacing: -0.01em;
@@ -200,6 +218,118 @@ def inject_apple_css() -> None:
             flex-wrap: wrap;
             align-items: center;
             gap: 0.5rem;
+        }
+
+        /* Modern Website Landing Hero */
+        .apple-landing-hero {
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 88% 18%, rgba(0, 113, 227, 0.30) 0%, rgba(0, 113, 227, 0.0) 52%),
+                        linear-gradient(135deg, #181A20 0%, #1F2432 58%, #192136 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 22px;
+            padding: 2rem 2.15rem 1.85rem;
+            margin-bottom: 1.15rem;
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
+            color: #F5F5F7;
+            animation: appleFadeUp 0.4s var(--ease-apple) both;
+        }
+
+        .apple-landing-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.9rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .apple-landing-logo {
+            height: 48px;
+            width: auto;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .apple-landing-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.28rem 0.78rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.10);
+            color: #D6E6FF;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .apple-landing-title {
+            font-size: 2.1rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.14;
+            color: #FFFFFF;
+            margin: 0 0 0.6rem 0;
+            max-width: 820px;
+        }
+
+        .apple-landing-sub {
+            font-size: 0.98rem;
+            color: #C2C8D6;
+            line-height: 1.55;
+            margin: 0 0 1.45rem 0;
+            max-width: 760px;
+        }
+
+        .apple-landing-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .apple-landing-stat {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 14px;
+            padding: 0.82rem 1rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .apple-landing-stat-val {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+        }
+
+        .apple-landing-stat-lbl {
+            font-size: 0.76rem;
+            color: #A6B0C3;
+            margin-top: 0.15rem;
+        }
+
+        .apple-section-divider {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin: 1.35rem 0 0.75rem 0;
+            padding-bottom: 0.45rem;
+            border-bottom: 1px solid var(--apple-border);
+        }
+
+        .apple-section-title {
+            font-size: 1.18rem;
+            font-weight: 650;
+            letter-spacing: -0.02em;
+            color: var(--apple-ink);
+        }
+
+        .apple-section-caption {
+            font-size: 0.82rem;
+            color: var(--apple-muted);
         }
 
         /* Section Sub-Hero Header (Secondary Pages) */
@@ -626,7 +756,26 @@ def inject_apple_css() -> None:
     )
 
 
+@st.cache_data(show_spinner=False)
+def get_image_b64(path_str: str) -> str:
+    p = Path(path_str)
+    if not p.exists():
+        return ""
+    return base64.b64encode(p.read_bytes()).decode("ascii")
+
+
+def _flat_html(markup: str) -> str:
+    """Flattens indented multi-line HTML so CommonMark never splits tags into code blocks."""
+    return "".join(line.strip() for line in markup.splitlines() if line.strip())
+
+
 def render_fixed_header(pipeline: ORVIXPipeline, active_page: str) -> None:
+    icon_b64 = get_image_b64(str(ICON_PATH))
+    icon_img = (
+        f'<img class="apple-nav-icon" src="data:image/png;base64,{icon_b64}" alt="ORVIX icon" />'
+        if icon_b64
+        else ""
+    )
     status_badge = (
         f'<span class="apple-pill apple-pill-ok"><span class="apple-dot"></span>Two-Tier Ready · {pipeline.status.device.upper()}</span>'
         if pipeline.status.all_ready
@@ -634,18 +783,86 @@ def render_fixed_header(pipeline: ORVIXPipeline, active_page: str) -> None:
     )
     page_badge = f'<span class="apple-pill apple-pill-blue">{html.escape(active_page)}</span>'
     st.markdown(
-        f"""
-        <div class="apple-fixed-header">
-            <div class="apple-brand-wrap">
-                <div class="apple-brand-name">ORVIX<span class="apple-brand-accent">.</span></div>
-                <p class="apple-brand-tagline">Two-Tier Log Anomaly &amp; Onset Localization</p>
+        _flat_html(
+            f"""
+            <div class="apple-fixed-header">
+                <div class="apple-brand-wrap">
+                    {icon_img}
+                    <div class="apple-brand-text">
+                        <span class="apple-brand-name">ORVIX<span class="apple-brand-accent">.</span></span>
+                        <span class="apple-brand-tagline">Two-Tier Log Anomaly &amp; Onset Localization</span>
+                    </div>
+                </div>
+                <div class="apple-header-right">
+                    {page_badge}
+                    {status_badge}
+                </div>
             </div>
-            <div class="apple-header-right">
-                {page_badge}
-                {status_badge}
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def render_landing_hero() -> None:
+    logo_b64 = get_image_b64(str(LOGO_PATH))
+    logo_html = (
+        f'<img class="apple-landing-logo" src="data:image/png;base64,{logo_b64}" alt="ORVIX Logo" />'
+        if logo_b64
+        else '<div style="font-size:1.8rem;font-weight:800;color:#FFFFFF;">ORVIX</div>'
+    )
+    st.markdown(
+        _flat_html(
+            f"""
+            <section class="apple-landing-hero">
+                <div class="apple-landing-top">
+                    {logo_html}
+                    <span class="apple-landing-badge">AIOps Research Framework · IBM BlueGene/L</span>
+                </div>
+                <h1 class="apple-landing-title">Two-Tier Log Anomaly Detection &amp; Failure-Onset Localization</h1>
+                <p class="apple-landing-sub">
+                    Screen 100-line log windows on CPU in under a millisecond with Word TF-IDF + Logistic Regression,
+                    then escalate flagged windows to Model C (frozen MiniLM + inter-arrival timing + 3-layer Transformer)
+                    to pinpoint the earliest initiating alert line.
+                </p>
+                <div class="apple-landing-stats">
+                    <div class="apple-landing-stat">
+                        <div class="apple-landing-stat-val">0.9133</div>
+                        <div class="apple-landing-stat-lbl">Tier-1 AUPRC · 0.11 FA/day</div>
+                    </div>
+                    <div class="apple-landing-stat">
+                        <div class="apple-landing-stat-val">94.76%</div>
+                        <div class="apple-landing-stat-lbl">Model C D1 First-Alert HR@1</div>
+                    </div>
+                    <div class="apple-landing-stat">
+                        <div class="apple-landing-stat-val">58.39%</div>
+                        <div class="apple-landing-stat-lbl">Tier-2 Traffic Skipped at 98% Recall</div>
+                    </div>
+                </div>
+            </section>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+    cta_1, cta_2, _ = st.columns([1.15, 1.25, 2.2])
+    with cta_1:
+        if st.button("Explore Benchmarks →", key="landing_eval_btn", width="stretch"):
+            st.session_state["nav_page"] = "Model Evaluation"
+            st.rerun()
+    with cta_2:
+        if st.button("Read Research & Paper →", key="landing_res_btn", width="stretch"):
+            st.session_state["nav_page"] = "ORVIX Model Research"
+            st.rerun()
+
+    st.markdown(
+        _flat_html(
+            """
+            <div class="apple-section-divider">
+                <span class="apple-section-title">Live Detection Workspace</span>
+                <span class="apple-section-caption">Select a demo stream or upload a BGL log file</span>
             </div>
-        </div>
-        """,
+            """
+        ),
         unsafe_allow_html=True,
     )
 
@@ -659,39 +876,43 @@ def render_footer() -> None:
         ("Akshat Saxena", "akshatsaxena728@gmail.com"),
     ]
     author_cards = "".join(
-        f"""
-        <div class="apple-member-card">
-            <div class="apple-member-name">
-                <span>{name}</span>
-                <span class="apple-pill">Author</span>
+        _flat_html(
+            f"""
+            <div class="apple-member-card">
+                <div class="apple-member-name">
+                    <span>{name}</span>
+                    <span class="apple-pill">Author</span>
+                </div>
+                <div class="apple-member-email">{email}</div>
             </div>
-            <div class="apple-member-email">{email}</div>
-        </div>
-        """
+            """
+        )
         for name, email in authors
     )
 
     st.markdown(
-        f"""
-        <footer class="apple-footer">
-            <div class="apple-footer-top">
-                <div class="apple-footer-brand">ORVIX · Two-Tier Log Anomaly &amp; Onset Localization</div>
-                <div class="apple-footer-dept">Department of Computer Science and Engineering (AIML) · KIET Deemed to be University, Uttar Pradesh, India</div>
-            </div>
-            <div class="apple-team-section-label">Project Mentor</div>
-            <div class="apple-member-card apple-member-mentor">
-                <div class="apple-member-name">
-                    <span>Anuraag Raj Narayan</span>
-                    <span class="apple-pill apple-pill-blue">Mentor</span>
+        _flat_html(
+            f"""
+            <footer class="apple-footer">
+                <div class="apple-footer-top">
+                    <div class="apple-footer-brand">ORVIX · Two-Tier Log Anomaly &amp; Onset Localization</div>
+                    <div class="apple-footer-dept">Department of Computer Science and Engineering (AIML) · KIET Deemed to be University, Uttar Pradesh, India</div>
                 </div>
-                <div class="apple-member-email">anurag.narayan@kiet.edu</div>
-            </div>
-            <div class="apple-team-section-label">Research Authors</div>
-            <div class="apple-team-grid">
-                {author_cards}
-            </div>
-        </footer>
-        """,
+                <div class="apple-team-section-label">Project Mentor</div>
+                <div class="apple-member-card apple-member-mentor">
+                    <div class="apple-member-name">
+                        <span>Anuraag Raj Narayan</span>
+                        <span class="apple-pill apple-pill-blue">Mentor</span>
+                    </div>
+                    <div class="apple-member-email">anurag.narayan@kiet.edu</div>
+                </div>
+                <div class="apple-team-section-label">Research Authors</div>
+                <div class="apple-team-grid">
+                    {author_cards}
+                </div>
+            </footer>
+            """
+        ),
         unsafe_allow_html=True,
     )
 
@@ -699,16 +920,18 @@ def render_footer() -> None:
 def render_hero(eyebrow: str, title: str, subtitle: str, badge_html: str = "") -> None:
     right_html = f"<div>{badge_html}</div>" if badge_html else ""
     st.markdown(
-        f"""
-        <div class="apple-hero">
-            <div>
-                <div class="apple-eyebrow">{eyebrow}</div>
-                <h1 class="apple-page-title">{title}</h1>
-                <p class="apple-page-sub">{subtitle}</p>
+        _flat_html(
+            f"""
+            <div class="apple-hero">
+                <div>
+                    <div class="apple-eyebrow">{eyebrow}</div>
+                    <h1 class="apple-page-title">{title}</h1>
+                    <p class="apple-page-sub">{subtitle}</p>
+                </div>
+                {right_html}
             </div>
-            {right_html}
-        </div>
-        """,
+            """
+        ),
         unsafe_allow_html=True,
     )
 
@@ -716,13 +939,15 @@ def render_hero(eyebrow: str, title: str, subtitle: str, badge_html: str = "") -
 def render_kpi(label: str, value: str, sub: str = "") -> None:
     sub_html = f'<div class="apple-kpi-sub">{sub}</div>' if sub else ""
     st.markdown(
-        f"""
-        <div class="apple-card">
-            <div class="apple-kpi-label">{label}</div>
-            <div class="apple-kpi-value">{value}</div>
-            {sub_html}
-        </div>
-        """,
+        _flat_html(
+            f"""
+            <div class="apple-card">
+                <div class="apple-kpi-label">{label}</div>
+                <div class="apple-kpi-value">{value}</div>
+                {sub_html}
+            </div>
+            """
+        ),
         unsafe_allow_html=True,
     )
 
@@ -796,6 +1021,8 @@ def run_analysis(
 # Page 1: Live Detection
 # ---------------------------------------------------------------------------
 def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_threshold: float) -> None:
+    render_landing_hero()
+
     if not pipeline.status.tier1_ready:
         st.error("Checkpoints are missing. Run `python train_models.py` locally and refresh.")
         return
@@ -898,15 +1125,17 @@ def render_live_detection(pipeline: ORVIXPipeline, tier1_threshold: float, d1_th
         else '<span class="apple-pill">Tier 2 · Standby (0 flagged)</span>'
     )
     st.markdown(
-        f"""
-        <div class="apple-flow-strip">
-            <span class="apple-pill apple-pill-blue">Tier 1 · CPU TF-IDF Gate (τ₁ = {inf.tier1_threshold:.4f})</span>
-            <span class="apple-flow-arrow">→</span>
-            <span>Forwarded <strong>{inf.tier1_flagged_count}</strong> of {inf.total_windows} windows</span>
-            <span class="apple-flow-arrow">→</span>
-            {t2_badge}
-        </div>
-        """,
+        _flat_html(
+            f"""
+            <div class="apple-flow-strip">
+                <span class="apple-pill apple-pill-blue">Tier 1 · CPU TF-IDF Gate (τ₁ = {inf.tier1_threshold:.4f})</span>
+                <span class="apple-flow-arrow">→</span>
+                <span>Forwarded <strong>{inf.tier1_flagged_count}</strong> of {inf.total_windows} windows</span>
+                <span class="apple-flow-arrow">→</span>
+                {t2_badge}
+            </div>
+            """
+        ),
         unsafe_allow_html=True,
     )
 
@@ -1575,7 +1804,10 @@ def main() -> None:
         st.session_state["nav_page"] = "Live Detection"
 
     with st.sidebar:
-        st.markdown("### ORVIX")
+        if LOGO_PATH.exists():
+            st.image(str(LOGO_PATH), width=190)
+        else:
+            st.markdown("### ORVIX")
         st.caption("Two-Tier Log Anomaly & Onset Localization")
         st.markdown("---")
 

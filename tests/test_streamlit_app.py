@@ -15,6 +15,13 @@ def test_streamlit_dashboard_pages_render_without_exceptions():
     at.run()
     assert not at.exception
 
+    # Verify footer has no broken CommonMark <pre>/<code> blocks
+    footer_md = [m.value for m in at.markdown if '<footer class="apple-footer">' in m.value]
+    assert len(footer_md) == 1
+    assert "\n" not in footer_md[0]
+    assert "Anuraag Raj Narayan" in footer_md[0]
+    assert "Anjali Gurjar" in footer_md[0]
+
     # Switch to Failure Analysis via sidebar navigation radio
     at.sidebar.radio[0].set_value("Failure Analysis").run()
     assert not at.exception

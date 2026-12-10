@@ -5,6 +5,9 @@ from pathlib import Path
 from typing import Dict, Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+ASSETS_DIR = ROOT_DIR / "assets"
+LOGO_PATH = ASSETS_DIR / "orvix_logo.png"
+ICON_PATH = ASSETS_DIR / "orvix_icon.png"
 DATA_DIR = Path(os.environ.get("ORVIX_DATA_DIR", str(ROOT_DIR / "data")))
 CHECKPOINTS_DIR = Path(os.environ.get("ORVIX_CHECKPOINTS_DIR", str(ROOT_DIR / "checkpoints")))
 REVISION_DIR = DATA_DIR / "revision_experiments"

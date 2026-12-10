@@ -31,6 +31,7 @@ RUN python -c "from transformers import AutoTokenizer, AutoModel; \
 # Copy lean application code, checkpoints, and sample/benchmark artifacts
 COPY .streamlit/ ./.streamlit/
 COPY app.py train_models.py evaluate_models.py ./
+COPY assets/ ./assets/
 COPY orvix/ ./orvix/
 COPY checkpoints/ ./checkpoints/
 COPY data/ ./data/
