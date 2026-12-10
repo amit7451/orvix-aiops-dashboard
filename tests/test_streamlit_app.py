@@ -1,4 +1,4 @@
-"""UI smoke tests for Streamlit dashboard (`app.py`) across all three sections."""
+"""UI smoke tests for the Apple-minimalist ORVIX Streamlit dashboard (`app.py`)."""
 
 import sys
 from pathlib import Path
@@ -15,16 +15,15 @@ def test_streamlit_dashboard_pages_render_without_exceptions():
     at.run()
     assert not at.exception
 
-    # Switch to Failure Analysis via sidebar navigation radio (index 0)
-    nav_radio = at.sidebar.radio[0]
-    nav_radio.set_value("Failure Analysis").run()
+    # Switch to Failure Analysis via sidebar navigation radio
+    at.sidebar.radio[0].set_value("Failure Analysis").run()
     assert not at.exception
 
     # Switch to Model Evaluation via sidebar navigation radio
     at.sidebar.radio[0].set_value("Model Evaluation").run()
     assert not at.exception
 
-    # Switch Light theme and back to Live Detection
-    at.sidebar.radio[1].set_value("Light").run()
+    # Switch sensitivity preset and return to Live Detection
+    at.sidebar.selectbox[0].set_value("Strict · Max F1").run()
     at.sidebar.radio[0].set_value("Live Detection").run()
     assert not at.exception
